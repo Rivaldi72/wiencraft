@@ -74,11 +74,11 @@ export default async function ProductsPage({
   ]);
 
   return (
-    <div className="min-h-screen bg-[oklch(0.975_0.012_80)]">
-      <section className="pt-14 pb-24">
-        <div className="max-w-7xl mx-auto px-6 lg:px-10">
+    <div className="min-h-dvh bg-[oklch(0.975_0.012_80)]">
+      <section className="pt-8 sm:pt-14 pb-16 sm:pb-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
           {/* Header & Search */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 sm:gap-8 mb-8 sm:mb-12">
             <div>
               <div className="inline-flex items-center gap-2 mb-3">
                 <span className="w-6 h-px bg-[oklch(0.60_0.12_40)]" />
@@ -86,7 +86,7 @@ export default async function ProductsPage({
                   Katalog Lengkap
                 </span>
               </div>
-              <h1 className="font-serif text-4xl lg:text-5xl font-bold text-[oklch(0.18_0.015_60)] leading-tight">
+              <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-[oklch(0.18_0.015_60)] leading-tight">
                 Koleksi <span className="italic text-[oklch(0.60_0.12_40)]">Artisan</span>
               </h1>
               {catalog.activeCategory && (
@@ -100,35 +100,46 @@ export default async function ProductsPage({
               )}
             </div>
 
-            <form action="/products" method="get" className="relative w-full md:w-80">
-              {categorySlug ? <input type="hidden" name="category" value={categorySlug} /> : null}
-              {sort !== "featured" ? <input type="hidden" name="sort" value={sort} /> : null}
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[oklch(0.50_0.02_70)]" />
-              <input
-                name="q"
-                type="text"
-                placeholder="Cari produk atau bahan..."
-                defaultValue={query ?? ""}
-                className="w-full pl-11 pr-4 py-3 rounded-full border border-[oklch(0.87_0.022_75)] bg-white/70 focus:outline-none focus:ring-2 focus:ring-[oklch(0.60_0.12_40/30%)] transition-all text-sm"
-              />
-            </form>
+            <search className="w-full md:w-80">
+              <form action="/products" method="get" className="relative flex items-center gap-2">
+                {categorySlug ? <input type="hidden" name="category" value={categorySlug} /> : null}
+                {sort !== "featured" ? <input type="hidden" name="sort" value={sort} /> : null}
+                <div className="relative flex-1 min-w-0">
+                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[oklch(0.50_0.02_70)] pointer-events-none" />
+                  <input
+                    name="q"
+                    type="search"
+                    aria-label="Cari produk atau bahan"
+                    placeholder="Cari produk atau bahan..."
+                    defaultValue={query ?? ""}
+                    className="w-full min-h-11 pl-11 pr-4 py-2.5 rounded-full border border-[oklch(0.87_0.022_75)] bg-white/70 focus:outline-none focus:ring-2 focus:ring-[oklch(0.60_0.12_40/30%)] transition-all text-base sm:text-sm"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="md:hidden shrink-0 min-h-11 px-4 rounded-full bg-[oklch(0.18_0.015_60)] text-[oklch(0.975_0.012_80)] text-xs font-semibold hover:bg-[oklch(0.28_0.01_60)] transition-colors"
+                >
+                  Cari
+                </button>
+              </form>
+            </search>
           </div>
 
-          <div className="flex flex-col lg:flex-row gap-12">
+          <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
             {/* Sidebar Filters */}
-            <aside className="w-full lg:w-64 shrink-0">
-              <div className="sticky top-28 space-y-8">
+            <aside className="w-full lg:w-64 shrink-0 min-w-0">
+              <div className="lg:sticky lg:top-28 space-y-6 lg:space-y-8">
                 <div>
-                  <h2 className="text-[10px] tracking-[0.22em] uppercase font-bold text-[oklch(0.40_0.02_65)] mb-4">
+                  <h2 className="text-[10px] tracking-[0.22em] uppercase font-bold text-[oklch(0.40_0.02_65)] mb-3 lg:mb-4">
                     Kategori
                   </h2>
-                  <div className="flex flex-wrap lg:flex-col gap-2">
+                  <div className="flex flex-nowrap lg:flex-col gap-2 overflow-x-auto pb-2 lg:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0 lg:overflow-visible">
                     <Link
                       href={buildProductsHref({ q: query, sort })}
-                      className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                      className={`shrink-0 inline-flex items-center min-h-11 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
                         !categorySlug
                           ? "bg-[oklch(0.18_0.015_60)] text-[oklch(0.975_0.012_80)]"
-                          : "text-[oklch(0.45_0.02_70)] hover:bg-[oklch(0.90_0.025_75)]"
+                          : "bg-white/60 lg:bg-transparent border border-[oklch(0.87_0.022_75)] lg:border-0 text-[oklch(0.45_0.02_70)] hover:bg-[oklch(0.90_0.025_75)]"
                       }`}
                     >
                       Semua Produk
@@ -137,10 +148,10 @@ export default async function ProductsPage({
                       <Link
                         key={c.id}
                         href={buildProductsHref({ category: c.slug, q: query, sort })}
-                        className={`flex items-center justify-between px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                        className={`shrink-0 flex items-center justify-between min-h-11 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
                           categorySlug === c.slug
                             ? "bg-[oklch(0.18_0.015_60)] text-[oklch(0.975_0.012_80)]"
-                            : "text-[oklch(0.45_0.02_70)] hover:bg-[oklch(0.90_0.025_75)]"
+                            : "bg-white/60 lg:bg-transparent border border-[oklch(0.87_0.022_75)] lg:border-0 text-[oklch(0.45_0.02_70)] hover:bg-[oklch(0.90_0.025_75)]"
                         }`}
                       >
                         <span>{c.name}</span>
@@ -151,10 +162,10 @@ export default async function ProductsPage({
                 </div>
 
                 <div>
-                  <h2 className="text-[10px] tracking-[0.22em] uppercase font-bold text-[oklch(0.40_0.02_65)] mb-3">
+                  <h2 className="text-[10px] tracking-[0.22em] uppercase font-bold text-[oklch(0.40_0.02_65)] mb-2.5 lg:mb-3">
                     Urutkan
                   </h2>
-                  <div className="flex flex-wrap lg:flex-col gap-1.5">
+                  <div className="flex flex-nowrap lg:flex-col gap-2 overflow-x-auto pb-1.5 lg:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0 lg:overflow-visible">
                     {SORT_OPTIONS.map((opt) => (
                       <Link
                         key={opt.value}
@@ -163,10 +174,10 @@ export default async function ProductsPage({
                           q: query,
                           sort: opt.value,
                         })}
-                        className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
+                        className={`shrink-0 inline-flex items-center min-h-10 px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
                           sort === opt.value
                             ? "bg-[oklch(0.60_0.12_40/15%)] text-[oklch(0.60_0.12_40)] font-semibold"
-                            : "text-[oklch(0.45_0.02_70)] hover:bg-[oklch(0.90_0.025_75)]"
+                            : "bg-white/50 lg:bg-transparent text-[oklch(0.45_0.02_70)] hover:bg-[oklch(0.90_0.025_75)]"
                         }`}
                       >
                         {opt.label}
@@ -185,9 +196,9 @@ export default async function ProductsPage({
             </aside>
 
             {/* Products Grid */}
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               {catalog.categoryNotFound ? (
-                <div className="text-center py-28 px-6 rounded-[2rem] border-2 border-dashed border-[oklch(0.87_0.022_75)] bg-white/40">
+                <div className="text-center py-20 sm:py-28 px-6 rounded-[2rem] border-2 border-dashed border-[oklch(0.87_0.022_75)] bg-white/40">
                   <h2 className="font-serif text-2xl font-bold text-[oklch(0.18_0.015_60)] mb-2">
                     Kategori tidak ditemukan
                   </h2>
@@ -196,24 +207,25 @@ export default async function ProductsPage({
                   </p>
                   <Link
                     href="/products"
-                    className="inline-flex items-center px-6 py-2.5 rounded-full bg-[oklch(0.60_0.12_40)] text-[oklch(0.975_0.012_80)] text-sm font-semibold hover:bg-[oklch(0.54_0.13_40)] transition-colors"
+                    className="inline-flex items-center min-h-11 px-6 py-2.5 rounded-full bg-[oklch(0.60_0.12_40)] text-[oklch(0.975_0.012_80)] text-sm font-semibold hover:bg-[oklch(0.54_0.13_40)] transition-colors"
                   >
                     Lihat Semua Koleksi
                   </Link>
                 </div>
               ) : catalog.items.length > 0 ? (
                 <>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8">
                     {catalog.items.map((p, i) => (
                       <MotionDiv
                         key={p.id}
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.5, delay: Math.min(i, 6) * 0.05 }}
+                        className="min-w-0"
                       >
                         <div className="group">
                           <Link href={`/products/${p.slug}`} className="block">
-                            <div className="aspect-[4/5] relative rounded-[2rem] overflow-hidden bg-[oklch(0.90_0.025_75)] mb-5">
+                            <div className="aspect-[4/5] relative rounded-[1.5rem] sm:rounded-[2rem] overflow-hidden bg-[oklch(0.90_0.025_75)] mb-4 sm:mb-5">
                               <Image
                                 src={p.images?.[0] || "/placeholder-craft.svg"}
                                 alt={p.name}
@@ -233,15 +245,15 @@ export default async function ProductsPage({
                             </div>
                           </Link>
 
-                          <div className="px-2">
+                          <div className="px-1 sm:px-2 min-w-0">
                             <div className="flex items-start justify-between gap-4 mb-1">
-                              <Link href={`/products/${p.slug}`}>
-                                <h3 className="font-serif text-xl font-bold text-[oklch(0.18_0.015_60)] group-hover:text-[oklch(0.60_0.12_40)] transition-colors">
+                              <Link href={`/products/${p.slug}`} className="min-w-0">
+                                <h3 className="font-serif text-lg sm:text-xl font-bold text-[oklch(0.18_0.015_60)] group-hover:text-[oklch(0.60_0.12_40)] transition-colors break-words">
                                   {p.name}
                                 </h3>
                               </Link>
                             </div>
-                            <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
                               <p className="text-sm font-medium text-[oklch(0.60_0.12_40)]">
                                 {formatRupiah(p.price)}
                               </p>
@@ -259,7 +271,7 @@ export default async function ProductsPage({
 
                   {/* Pagination */}
                   {catalog.totalPages > 1 && (
-                    <div className="mt-14 flex items-center justify-center gap-3">
+                    <div className="mt-12 sm:mt-14 flex flex-wrap items-center justify-center gap-3">
                       {catalog.page > 1 && (
                         <Link
                           href={buildProductsHref({
@@ -268,7 +280,7 @@ export default async function ProductsPage({
                             sort,
                             page: catalog.page - 1,
                           })}
-                          className="px-5 py-2 rounded-full border border-[oklch(0.87_0.022_75)] text-sm font-medium text-[oklch(0.28_0.01_60)] hover:bg-[oklch(0.90_0.025_75)] transition-colors"
+                          className="inline-flex items-center min-h-11 px-5 py-2 rounded-full border border-[oklch(0.87_0.022_75)] text-sm font-medium text-[oklch(0.28_0.01_60)] hover:bg-[oklch(0.90_0.025_75)] transition-colors"
                         >
                           ← Sebelumnya
                         </Link>
@@ -284,7 +296,7 @@ export default async function ProductsPage({
                             sort,
                             page: catalog.page + 1,
                           })}
-                          className="px-5 py-2 rounded-full border border-[oklch(0.87_0.022_75)] text-sm font-medium text-[oklch(0.28_0.01_60)] hover:bg-[oklch(0.90_0.025_75)] transition-colors"
+                          className="inline-flex items-center min-h-11 px-5 py-2 rounded-full border border-[oklch(0.87_0.022_75)] text-sm font-medium text-[oklch(0.28_0.01_60)] hover:bg-[oklch(0.90_0.025_75)] transition-colors"
                         >
                           Berikutnya →
                         </Link>
@@ -293,13 +305,13 @@ export default async function ProductsPage({
                   )}
                 </>
               ) : (
-                <div className="text-center py-28 px-6 rounded-[2rem] border-2 border-dashed border-[oklch(0.87_0.022_75)] bg-white/40">
+                <div className="text-center py-20 sm:py-28 px-6 rounded-[2rem] border-2 border-dashed border-[oklch(0.87_0.022_75)] bg-white/40">
                   <p className="text-[oklch(0.45_0.02_70)] font-medium">
                     Tidak ada produk yang sesuai dengan pencarian Anda.
                   </p>
                   <Link
                     href="/products"
-                    className="text-sm font-bold text-[oklch(0.60_0.12_40)] mt-4 inline-block underline underline-offset-4"
+                    className="text-sm font-bold text-[oklch(0.60_0.12_40)] mt-4 inline-flex items-center min-h-11 px-4 underline underline-offset-4"
                   >
                     Reset filter &amp; lihat semua koleksi
                   </Link>

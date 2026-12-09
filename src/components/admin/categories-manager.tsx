@@ -224,11 +224,11 @@ export function CategoriesManager({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-serif text-3xl font-bold text-[oklch(0.18_0.015_60)]">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[oklch(0.18_0.015_60)]">
             Kategori Produk
           </h1>
           <p className="text-sm text-[oklch(0.45_0.02_70)] mt-1">
@@ -238,7 +238,7 @@ export function CategoriesManager({
 
         <Button
           onClick={openCreate}
-          className="min-h-11 px-5 rounded-full bg-[oklch(0.60_0.12_40)] hover:bg-[oklch(0.54_0.13_40)] text-[oklch(0.975_0.012_80)] font-semibold self-start sm:self-auto"
+          className="w-full sm:w-auto min-h-11 px-5 rounded-full bg-[oklch(0.60_0.12_40)] hover:bg-[oklch(0.54_0.13_40)] text-[oklch(0.975_0.012_80)] font-semibold"
         >
           <Plus className="w-4 h-4 mr-1.5" /> Tambah Kategori
         </Button>
@@ -252,10 +252,10 @@ export function CategoriesManager({
             return (
               <div
                 key={cat.id}
-                className="bg-white rounded-2xl border border-[oklch(0.87_0.022_75)] p-4 flex flex-col md:flex-row md:items-center gap-4"
+                className="bg-white rounded-2xl border border-[oklch(0.87_0.022_75)] p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center gap-3.5 sm:gap-4"
               >
                 {/* Thumbnail + Info */}
-                <div className="flex items-center gap-4 flex-1 min-w-0">
+                <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 flex-1 min-w-0">
                   <div className="w-16 h-16 rounded-2xl overflow-hidden bg-[oklch(0.93_0.018_75)] border border-[oklch(0.87_0.022_75)] shrink-0">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -267,7 +267,7 @@ export function CategoriesManager({
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h2 className="font-serif text-lg font-bold text-[oklch(0.18_0.015_60)] truncate">
+                      <h2 className="font-serif text-base sm:text-lg font-bold text-[oklch(0.18_0.015_60)] line-clamp-2 leading-snug">
                         {cat.name}
                       </h2>
                       {cat.badgeLabel && (
@@ -295,8 +295,8 @@ export function CategoriesManager({
                 </div>
 
                 {/* Actions */}
-                <div className="flex items-center flex-wrap gap-2 pt-2 md:pt-0 border-t md:border-t-0 border-[oklch(0.93_0.018_75)]">
-                  <div className="flex items-center gap-1 mr-1">
+                <div className="flex items-center flex-wrap gap-2 w-full md:w-auto pt-3 md:pt-0 border-t md:border-t-0 border-[oklch(0.93_0.018_75)]">
+                  <div className="flex items-center gap-1.5 mr-1">
                     <Button
                       type="button"
                       variant="outline"
@@ -326,15 +326,15 @@ export function CategoriesManager({
                     variant="outline"
                     disabled={isBusy}
                     onClick={() => handleToggleActive(cat.id)}
-                    className="min-h-11 px-3.5 rounded-xl text-xs font-semibold"
+                    className="flex-1 sm:flex-initial min-h-11 px-3.5 rounded-xl text-xs font-semibold justify-center"
                   >
                     {cat.isActive ? (
                       <>
-                        <EyeOff className="w-4 h-4 mr-1.5" /> Sembunyikan
+                        <EyeOff className="w-4 h-4 mr-1.5 shrink-0" /> Sembunyikan
                       </>
                     ) : (
                       <>
-                        <Eye className="w-4 h-4 mr-1.5" /> Aktifkan
+                        <Eye className="w-4 h-4 mr-1.5 shrink-0" /> Aktifkan
                       </>
                     )}
                   </Button>
@@ -344,9 +344,9 @@ export function CategoriesManager({
                     variant="outline"
                     disabled={isBusy}
                     onClick={() => openEdit(cat)}
-                    className="min-h-11 px-3.5 rounded-xl text-xs font-semibold"
+                    className="flex-1 sm:flex-initial min-h-11 px-3.5 rounded-xl text-xs font-semibold justify-center"
                   >
-                    <Pencil className="w-4 h-4 mr-1.5" /> Edit
+                    <Pencil className="w-4 h-4 mr-1.5 shrink-0" /> Edit
                   </Button>
 
                   <Button
@@ -354,9 +354,9 @@ export function CategoriesManager({
                     variant="outline"
                     disabled={isBusy}
                     onClick={() => openDeleteDialog(cat)}
-                    className="min-h-11 px-3.5 rounded-xl text-xs font-semibold text-red-700 border-red-200 hover:bg-red-50"
+                    className="flex-1 sm:flex-initial min-h-11 px-3.5 rounded-xl text-xs font-semibold justify-center text-red-700 border-red-200 hover:bg-red-50"
                   >
-                    <Trash2 className="w-4 h-4 mr-1.5" /> Hapus
+                    <Trash2 className="w-4 h-4 mr-1.5 shrink-0" /> Hapus
                   </Button>
                 </div>
               </div>
@@ -379,8 +379,8 @@ export function CategoriesManager({
 
       {/* Add / Edit Dialog */}
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
-        <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto p-6">
-          <DialogHeader>
+        <DialogContent className="w-[calc(100vw-1.5rem)] sm:max-w-lg max-h-[90dvh] flex flex-col gap-0 p-0 overflow-hidden">
+          <DialogHeader className="px-5 pt-5 pb-4 pr-12 border-b border-[oklch(0.90_0.020_75)] shrink-0">
             <DialogTitle className="font-serif text-xl">
               {editingId ? "Edit Kategori" : "Tambah Kategori Baru"}
             </DialogTitle>
@@ -389,142 +389,144 @@ export function CategoriesManager({
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleSubmit} className="space-y-5 mt-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="cat-name">Nama Kategori</Label>
-              <Input
-                id="cat-name"
-                value={form.name}
-                onChange={(e) => {
-                  const nextName = e.target.value;
-                  setForm((prev) => ({
-                    ...prev,
-                    name: nextName,
-                    slug: !editingId && !slugTouched ? slugify(nextName) : prev.slug,
-                  }));
-                }}
-                placeholder="Contoh: Tas Rajut"
-                className="h-11"
-                required
-              />
-              {fieldErrors.name && (
-                <p className="text-xs text-red-600">{fieldErrors.name[0]}</p>
-              )}
-            </div>
-
-            <ImageUploader
-              mode="single"
-              label="Foto Sampul Kategori"
-              value={form.image}
-              onChange={(url) => setForm((prev) => ({ ...prev, image: url }))}
-            />
-
-            <div className="space-y-1.5">
-              <Label htmlFor="cat-desc">Deskripsi Singkat</Label>
-              <Textarea
-                id="cat-desc"
-                value={form.description}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, description: e.target.value }))
-                }
-                placeholder="Penjelasan singkat tentang koleksi di kategori ini..."
-                rows={3}
-              />
-              {fieldErrors.description && (
-                <p className="text-xs text-red-600">{fieldErrors.description[0]}</p>
-              )}
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="cat-badge">Label Badge (Opsional)</Label>
-              <Input
-                id="cat-badge"
-                value={form.badgeLabel}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, badgeLabel: e.target.value }))
-                }
-                placeholder="Contoh: Terlaris, Hadiah ♥, Bisa Request"
-                className="h-11"
-              />
-            </div>
-
-            <label className="flex items-center justify-between p-3.5 rounded-xl border border-[oklch(0.87_0.022_75)] bg-[oklch(0.975_0.012_80)] cursor-pointer min-h-12">
-              <div>
-                <p className="text-sm font-semibold text-[oklch(0.18_0.015_60)]">
-                  Tampilkan di Halaman Toko
-                </p>
-                <p className="text-xs text-[oklch(0.50_0.02_70)]">
-                  Matikan jika ingin menyembunyikan kategori sementara
-                </p>
-              </div>
-              <input
-                type="checkbox"
-                checked={form.isActive}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, isActive: e.target.checked }))
-                }
-                className="w-5 h-5 accent-[oklch(0.60_0.12_40)]"
-              />
-            </label>
-
-            {/* Collapsible Advanced Settings */}
-            <div className="rounded-xl border border-[oklch(0.87_0.022_75)] p-3.5">
-              <button
-                type="button"
-                onClick={() => setShowAdvanced((v) => !v)}
-                className="w-full flex items-center justify-between text-xs font-semibold text-[oklch(0.40_0.02_65)] min-h-8"
-              >
-                <span>Pengaturan Lanjutan (Opsional)</span>
-                <ChevronDown
-                  className={`w-4 h-4 transition-transform ${showAdvanced ? "rotate-180" : ""}`}
+          <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5 overscroll-contain">
+              <div className="space-y-1.5">
+                <Label htmlFor="cat-name">Nama Kategori</Label>
+                <Input
+                  id="cat-name"
+                  value={form.name}
+                  onChange={(e) => {
+                    const nextName = e.target.value;
+                    setForm((prev) => ({
+                      ...prev,
+                      name: nextName,
+                      slug: !editingId && !slugTouched ? slugify(nextName) : prev.slug,
+                    }));
+                  }}
+                  placeholder="Contoh: Tas Rajut"
+                  className="h-11"
+                  required
                 />
-              </button>
+                {fieldErrors.name && (
+                  <p className="text-xs text-red-600">{fieldErrors.name[0]}</p>
+                )}
+              </div>
 
-              {showAdvanced && (
-                <div className="mt-4 space-y-3 pt-3 border-t border-[oklch(0.90_0.020_75)]">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="cat-slug">Slug URL</Label>
-                    <Input
-                      id="cat-slug"
-                      value={form.slug}
-                      onChange={(e) => {
-                        setSlugTouched(true);
-                        setForm((prev) => ({ ...prev, slug: e.target.value }));
-                      }}
-                      placeholder="otomatis-dari-nama"
-                      className="h-10"
-                    />
-                    {fieldErrors.slug && (
-                      <p className="text-xs text-red-600">{fieldErrors.slug[0]}</p>
-                    )}
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="cat-seo-title">Judul SEO (Google)</Label>
-                    <Input
-                      id="cat-seo-title"
-                      value={form.seoTitle}
-                      onChange={(e) =>
-                        setForm((prev) => ({ ...prev, seoTitle: e.target.value }))
-                      }
-                      className="h-10"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="cat-seo-desc">Deskripsi SEO (Google)</Label>
-                    <Textarea
-                      id="cat-seo-desc"
-                      value={form.seoDesc}
-                      onChange={(e) =>
-                        setForm((prev) => ({ ...prev, seoDesc: e.target.value }))
-                      }
-                      rows={2}
-                    />
-                  </div>
+              <ImageUploader
+                mode="single"
+                label="Foto Sampul Kategori"
+                value={form.image}
+                onChange={(url) => setForm((prev) => ({ ...prev, image: url }))}
+              />
+
+              <div className="space-y-1.5">
+                <Label htmlFor="cat-desc">Deskripsi Singkat</Label>
+                <Textarea
+                  id="cat-desc"
+                  value={form.description}
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, description: e.target.value }))
+                  }
+                  placeholder="Penjelasan singkat tentang koleksi di kategori ini..."
+                  rows={3}
+                />
+                {fieldErrors.description && (
+                  <p className="text-xs text-red-600">{fieldErrors.description[0]}</p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="cat-badge">Label Badge (Opsional)</Label>
+                <Input
+                  id="cat-badge"
+                  value={form.badgeLabel}
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, badgeLabel: e.target.value }))
+                  }
+                  placeholder="Contoh: Terlaris, Hadiah ♥, Bisa Request"
+                  className="h-11"
+                />
+              </div>
+
+              <label className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-[oklch(0.87_0.022_75)] bg-[oklch(0.975_0.012_80)] cursor-pointer min-h-12">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-[oklch(0.18_0.015_60)]">
+                    Tampilkan di Halaman Toko
+                  </p>
+                  <p className="text-xs text-[oklch(0.50_0.02_70)]">
+                    Matikan jika ingin menyembunyikan kategori sementara
+                  </p>
                 </div>
-              )}
+                <input
+                  type="checkbox"
+                  checked={form.isActive}
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, isActive: e.target.checked }))
+                  }
+                  className="w-5 h-5 shrink-0 accent-[oklch(0.60_0.12_40)]"
+                />
+              </label>
+
+              {/* Collapsible Advanced Settings */}
+              <div className="rounded-xl border border-[oklch(0.87_0.022_75)] p-3.5">
+                <button
+                  type="button"
+                  onClick={() => setShowAdvanced((v) => !v)}
+                  className="w-full flex items-center justify-between text-xs font-semibold text-[oklch(0.40_0.02_65)] min-h-10"
+                >
+                  <span>Pengaturan Lanjutan (Opsional)</span>
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform ${showAdvanced ? "rotate-180" : ""}`}
+                  />
+                </button>
+
+                {showAdvanced && (
+                  <div className="mt-4 space-y-3 pt-3 border-t border-[oklch(0.90_0.020_75)]">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="cat-slug">Slug URL</Label>
+                      <Input
+                        id="cat-slug"
+                        value={form.slug}
+                        onChange={(e) => {
+                          setSlugTouched(true);
+                          setForm((prev) => ({ ...prev, slug: e.target.value }));
+                        }}
+                        placeholder="otomatis-dari-nama"
+                        className="h-11"
+                      />
+                      {fieldErrors.slug && (
+                        <p className="text-xs text-red-600">{fieldErrors.slug[0]}</p>
+                      )}
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="cat-seo-title">Judul SEO (Google)</Label>
+                      <Input
+                        id="cat-seo-title"
+                        value={form.seoTitle}
+                        onChange={(e) =>
+                          setForm((prev) => ({ ...prev, seoTitle: e.target.value }))
+                        }
+                        className="h-11"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="cat-seo-desc">Deskripsi SEO (Google)</Label>
+                      <Textarea
+                        id="cat-seo-desc"
+                        value={form.seoDesc}
+                        onChange={(e) =>
+                          setForm((prev) => ({ ...prev, seoDesc: e.target.value }))
+                        }
+                        rows={2}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
 
-            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
+            <div className="px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-[oklch(0.90_0.020_75)] bg-white shrink-0 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
               <Button
                 type="button"
                 variant="outline"
@@ -556,10 +558,10 @@ export function CategoriesManager({
           if (!open) setDeleteTarget(null);
         }}
       >
-        <DialogContent className="sm:max-w-md p-6">
+        <DialogContent className="w-[calc(100vw-1.5rem)] sm:max-w-md max-h-[90dvh] overflow-y-auto p-5 sm:p-6">
           {deleteTarget && (
             <>
-              <DialogHeader>
+              <DialogHeader className="pr-8">
                 <DialogTitle className="font-serif text-xl">
                   {deleteTarget.productCount > 0
                     ? "Kategori Masih Digunakan"
@@ -583,8 +585,8 @@ export function CategoriesManager({
                         className="w-full h-full object-cover"
                       />
                     </div>
-                    <div>
-                      <p className="font-semibold text-sm text-[oklch(0.18_0.015_60)]">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-sm text-[oklch(0.18_0.015_60)] truncate">
                         {deleteTarget.name}
                       </p>
                       <p className="text-xs text-[oklch(0.50_0.02_70)]">
@@ -627,7 +629,7 @@ export function CategoriesManager({
                         id="reassign-category"
                         value={reassignId}
                         onChange={(e) => setReassignId(e.target.value)}
-                        className="w-full h-11 rounded-xl border border-[oklch(0.87_0.022_75)] bg-white px-3 text-sm"
+                        className="w-full h-11 rounded-xl border border-[oklch(0.87_0.022_75)] bg-white px-3 text-base md:text-sm"
                       >
                         {otherCategories.map((c) => (
                           <option key={c.id} value={String(c.id)}>
@@ -643,34 +645,34 @@ export function CategoriesManager({
                     </p>
                   )}
 
-                  <div className="flex flex-col gap-2 pt-1">
+                  <div className="flex flex-col-reverse sm:flex-col gap-2 pt-1">
                     <Button
                       type="button"
-                      disabled={deleting || otherCategories.length === 0 || !reassignId}
-                      onClick={() => handleConfirmDelete(true)}
-                      className="min-h-11 rounded-full bg-red-600 hover:bg-red-700 text-white"
+                      variant="ghost"
+                      disabled={deleting}
+                      onClick={() => setDeleteTarget(null)}
+                      className="w-full min-h-11 rounded-full sm:order-3"
                     >
-                      {deleting
-                        ? "Memindahkan & Menghapus..."
-                        : "Pindahkan Produk & Hapus Kategori"}
+                      Batal
                     </Button>
                     <Button
                       type="button"
                       variant="outline"
                       disabled={deleting}
                       onClick={handleHideInsteadOfDelete}
-                      className="min-h-11 rounded-full"
+                      className="w-full min-h-11 h-auto py-2.5 rounded-full whitespace-normal text-center sm:order-2"
                     >
                       Sembunyikan Kategori Saja
                     </Button>
                     <Button
                       type="button"
-                      variant="ghost"
-                      disabled={deleting}
-                      onClick={() => setDeleteTarget(null)}
-                      className="min-h-11 rounded-full"
+                      disabled={deleting || otherCategories.length === 0 || !reassignId}
+                      onClick={() => handleConfirmDelete(true)}
+                      className="w-full min-h-11 h-auto py-2.5 rounded-full bg-red-600 hover:bg-red-700 text-white whitespace-normal text-center sm:order-1"
                     >
-                      Batal
+                      {deleting
+                        ? "Memindahkan & Menghapus..."
+                        : "Pindahkan Produk & Hapus Kategori"}
                     </Button>
                   </div>
                 </div>

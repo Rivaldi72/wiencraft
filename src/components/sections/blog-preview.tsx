@@ -15,10 +15,10 @@ function estimateReadingMinutes(content: string): string {
 
 export function BlogPreview({ post }: BlogPreviewProps) {
   return (
-    <section className="py-24 bg-[oklch(0.975_0.012_80)]">
-      <div className="max-w-7xl mx-auto px-6 lg:px-10">
+    <section className="py-14 sm:py-20 lg:py-24 bg-[oklch(0.975_0.012_80)]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-14">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8 sm:mb-14">
           <div>
             <div className="inline-flex items-center gap-2 mb-3">
               <span className="w-6 h-px bg-[oklch(0.60_0.12_40)]" />
@@ -26,14 +26,14 @@ export function BlogPreview({ post }: BlogPreviewProps) {
                 Journal
               </span>
             </div>
-            <h2 className="font-serif text-4xl lg:text-5xl font-bold text-[oklch(0.18_0.015_60)] leading-tight">
+            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-[oklch(0.18_0.015_60)] leading-tight">
               Inspirasi &amp;{" "}
               <span className="italic text-[oklch(0.60_0.12_40)]">Tips</span>
             </h2>
           </div>
           <Link
             href="/blog"
-            className="link-underline text-sm font-medium text-[oklch(0.40_0.02_65)] hover:text-[oklch(0.60_0.12_40)] transition-colors self-start md:self-end"
+            className="hidden md:inline-flex items-center min-h-10 link-underline text-sm font-medium text-[oklch(0.40_0.02_65)] hover:text-[oklch(0.60_0.12_40)] transition-colors self-start md:self-end"
           >
             Lihat Semua Artikel →
           </Link>
@@ -49,7 +49,7 @@ export function BlogPreview({ post }: BlogPreviewProps) {
           >
             <Link href={`/blog/${post.slug}`} className="group block">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-                <div className="lg:col-span-7 relative aspect-[16/10] rounded-[1.5rem] overflow-hidden bg-[oklch(0.90_0.025_75)]">
+                <div className="lg:col-span-7 relative aspect-[16/10] rounded-[1.25rem] sm:rounded-[1.5rem] overflow-hidden bg-[oklch(0.90_0.025_75)]">
                   <Image
                     src={post.thumbnail || "/placeholder-craft.svg"}
                     alt={post.title}
@@ -60,8 +60,8 @@ export function BlogPreview({ post }: BlogPreviewProps) {
                   <div className="absolute inset-0 bg-[oklch(0.18_0.015_60/0%)] group-hover:bg-[oklch(0.18_0.015_60/8%)] transition-colors duration-400 pointer-events-none" />
                 </div>
 
-                <div className="lg:col-span-5 flex flex-col justify-center">
-                  <div className="flex items-center gap-3 mb-5">
+                <div className="lg:col-span-5 flex flex-col justify-center min-w-0">
+                  <div className="flex flex-wrap items-center gap-3 mb-4 sm:mb-5">
                     <span className="text-[10px] tracking-widest uppercase font-bold px-3 py-1.5 rounded-full bg-[oklch(0.60_0.12_40)] text-[oklch(0.975_0.012_80)]">
                       {post.category || "Artikel"}
                     </span>
@@ -70,12 +70,12 @@ export function BlogPreview({ post }: BlogPreviewProps) {
                     </span>
                   </div>
 
-                  <h3 className="font-serif text-2xl lg:text-3xl font-bold text-[oklch(0.18_0.015_60)] group-hover:text-[oklch(0.60_0.12_40)] transition-colors duration-200 leading-snug mb-4">
+                  <h3 className="font-serif text-2xl lg:text-3xl font-bold text-[oklch(0.18_0.015_60)] group-hover:text-[oklch(0.60_0.12_40)] transition-colors duration-200 leading-snug mb-3 sm:mb-4 break-words">
                     {post.title}
                   </h3>
 
                   {post.excerpt && (
-                    <p className="text-sm text-[oklch(0.50_0.02_70)] leading-relaxed mb-6">
+                    <p className="text-sm text-[oklch(0.50_0.02_70)] leading-relaxed mb-5 sm:mb-6 break-words">
                       {post.excerpt}
                     </p>
                   )}
@@ -96,7 +96,10 @@ export function BlogPreview({ post }: BlogPreviewProps) {
 
         {/* Mobile see all */}
         <div className="mt-8 text-center md:hidden">
-          <Link href="/blog" className="text-sm font-medium text-[oklch(0.60_0.12_40)]">
+          <Link
+            href="/blog"
+            className="inline-flex items-center justify-center min-h-11 px-6 rounded-full border border-[oklch(0.87_0.022_75)] text-sm font-semibold text-[oklch(0.60_0.12_40)] hover:bg-[oklch(0.95_0.020_80)] transition-colors"
+          >
             Lihat Semua Artikel →
           </Link>
         </div>

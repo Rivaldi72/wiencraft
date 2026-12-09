@@ -31,24 +31,24 @@ const steps = [
 
 export function ProcessSection() {
   return (
-    <section className="py-24 overflow-hidden" style={{ background: "oklch(0.18 0.015 60)" }}>
-      <div className="max-w-7xl mx-auto px-6 lg:px-10">
+    <section className="py-14 sm:py-20 lg:py-24 overflow-x-clip" style={{ background: "oklch(0.18 0.015 60)" }}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
 
         {/* Header */}
-        <div className="grid lg:grid-cols-2 gap-8 items-end mb-16">
+        <div className="grid lg:grid-cols-2 gap-4 sm:gap-8 items-end mb-10 sm:mb-16">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <div className="inline-flex items-center gap-2 mb-4">
+            <div className="inline-flex items-center gap-2 mb-3 sm:mb-4">
               <span className="w-6 h-px bg-[oklch(0.78_0.09_40)]" />
               <span className="text-[11px] tracking-[0.22em] uppercase font-medium text-[oklch(0.78_0.09_40)]">
                 Proses
               </span>
             </div>
-            <h2 className="font-serif text-4xl lg:text-5xl font-bold text-[oklch(0.975_0.012_80)] leading-tight">
+            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-[oklch(0.975_0.012_80)] leading-tight">
               Dari Benang{" "}
               <span className="italic text-[oklch(0.78_0.09_40)]">Menjadi</span>
               <br />
@@ -60,7 +60,7 @@ export function ProcessSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-[oklch(0.60_0.02_70)] text-base leading-relaxed max-w-sm lg:ml-auto"
+            className="text-[oklch(0.60_0.02_70)] text-sm sm:text-base leading-relaxed max-w-sm lg:ml-auto"
           >
             Setiap produk WienCraft melewati proses kreatif yang penuh perhatian
             — mulai dari benang hingga tiba di tanganmu.
@@ -68,7 +68,7 @@ export function ProcessSection() {
         </div>
 
         {/* Steps */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           {steps.map((s, i) => (
             <motion.div
               key={s.num}

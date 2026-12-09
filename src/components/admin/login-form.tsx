@@ -34,8 +34,8 @@ export function AdminLoginForm() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[oklch(0.975_0.012_80)] px-4">
-      <div className="w-full max-w-sm rounded-3xl border border-[oklch(0.87_0.022_75)] bg-white p-8 shadow-sm">
+    <div className="min-h-dvh flex items-center justify-center bg-[oklch(0.975_0.012_80)] px-4 py-8">
+      <div className="w-full max-w-sm rounded-3xl border border-[oklch(0.87_0.022_75)] bg-white p-6 sm:p-8 shadow-sm">
         <div className="mb-6 text-center">
           <div className="mx-auto mb-3 w-11 h-11 rounded-full border border-[oklch(0.60_0.12_40)] bg-[oklch(0.60_0.12_40/10%)] flex items-center justify-center">
             <span className="font-serif text-lg font-bold text-[oklch(0.60_0.12_40)]">W</span>
@@ -54,8 +54,12 @@ export function AdminLoginForm() {
             <Input
               id="username"
               autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
+              className="h-11"
               required
             />
           </div>
@@ -67,19 +71,20 @@ export function AdminLoginForm() {
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              className="h-11"
               required
             />
           </div>
 
           {errorMsg && (
-            <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+            <p role="alert" className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
               {errorMsg}
             </p>
           )}
 
           <Button
             type="submit"
-            className="w-full h-10 rounded-full bg-[oklch(0.60_0.12_40)] hover:bg-[oklch(0.54_0.13_40)] text-[oklch(0.975_0.012_80)]"
+            className="w-full min-h-11 h-11 rounded-full bg-[oklch(0.60_0.12_40)] hover:bg-[oklch(0.54_0.13_40)] text-[oklch(0.975_0.012_80)] font-semibold"
             disabled={loading}
           >
             {loading ? "Memproses..." : "Masuk"}

@@ -43,7 +43,7 @@ const socialLinks = [
 export function Footer() {
   return (
     <footer style={{ background: "oklch(0.18 0.015 60)" }} className="text-[oklch(0.60_0.02_70)]">
-      <div className="max-w-7xl mx-auto px-6 lg:px-10 pt-16 pb-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-14 pb-[max(6rem,calc(env(safe-area-inset-bottom)+5rem))] sm:pb-10">
 
         {/* Top section */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-[oklch(0.975_0.012_80/8%)]">
@@ -52,7 +52,7 @@ export function Footer() {
           <div className="md:col-span-5">
             {/* Logo */}
             <div className="flex items-center gap-2.5 mb-5">
-              <div className="w-9 h-9 rounded-full border border-[oklch(0.60_0.12_40)] flex items-center justify-center bg-[oklch(0.60_0.12_40/12%)]">
+              <div className="w-9 h-9 rounded-full border border-[oklch(0.60_0.12_40)] flex items-center justify-center bg-[oklch(0.60_0.12_40/12%)] shrink-0">
                 <span className="font-serif text-[oklch(0.78_0.09_40)] text-sm font-bold leading-none">W</span>
               </div>
               <div className="flex flex-col leading-none">
@@ -79,7 +79,7 @@ export function Footer() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label={s.label}
-                  className="w-9 h-9 rounded-full border border-[oklch(0.975_0.012_80/12%)] flex items-center justify-center text-[oklch(0.50_0.02_70)] hover:text-[oklch(0.78_0.09_40)] hover:border-[oklch(0.78_0.09_40/40%)] transition-colors duration-200"
+                  className="w-11 h-11 rounded-full border border-[oklch(0.975_0.012_80/12%)] flex items-center justify-center text-[oklch(0.50_0.02_70)] hover:text-[oklch(0.78_0.09_40)] hover:border-[oklch(0.78_0.09_40/40%)] transition-colors duration-200"
                 >
                   {s.icon}
                 </a>
@@ -89,14 +89,14 @@ export function Footer() {
 
           {/* Navigation */}
           <div className="md:col-span-3">
-            <h4 className="text-[10px] tracking-[0.22em] uppercase font-semibold text-[oklch(0.40_0.02_65)] mb-5">
+            <h4 className="text-[10px] tracking-[0.22em] uppercase font-semibold text-[oklch(0.40_0.02_65)] mb-4">
               Navigasi
             </h4>
-            <ul className="space-y-3">
-              <li><Link href="/" className="text-sm hover:text-[oklch(0.975_0.012_80)] transition-colors duration-150">Beranda</Link></li>
+            <ul className="space-y-1">
+              <li><Link href="/" className="inline-flex items-center min-h-10 text-sm hover:text-[oklch(0.975_0.012_80)] transition-colors duration-150">Beranda</Link></li>
               {navLinks.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="text-sm hover:text-[oklch(0.975_0.012_80)] transition-colors duration-150">
+                  <Link href={l.href} className="inline-flex items-center min-h-10 text-sm hover:text-[oklch(0.975_0.012_80)] transition-colors duration-150">
                     {l.label}
                   </Link>
                 </li>
@@ -106,7 +106,7 @@ export function Footer() {
 
           {/* Contact & CTA */}
           <div className="md:col-span-4">
-            <h4 className="text-[10px] tracking-[0.22em] uppercase font-semibold text-[oklch(0.40_0.02_65)] mb-5">
+            <h4 className="text-[10px] tracking-[0.22em] uppercase font-semibold text-[oklch(0.40_0.02_65)] mb-4">
               Pesan Sekarang
             </h4>
             <p className="text-sm text-[oklch(0.50_0.02_70)] leading-relaxed mb-5">
@@ -116,7 +116,7 @@ export function Footer() {
               href={whatsappUrl()}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 text-sm font-semibold px-5 py-2.5 rounded-full bg-[oklch(0.60_0.12_40)] text-[oklch(0.975_0.012_80)] hover:bg-[oklch(0.54_0.13_40)] transition-colors duration-200"
+              className="inline-flex items-center justify-center gap-2 min-h-11 text-sm font-semibold px-6 py-2.5 rounded-full bg-[oklch(0.60_0.12_40)] text-[oklch(0.975_0.012_80)] hover:bg-[oklch(0.54_0.13_40)] transition-colors duration-200"
             >
               Chat WhatsApp
             </a>

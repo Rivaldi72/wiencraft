@@ -7,7 +7,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
   return (
     <ImageZoomProvider>
       <Navbar />
-      <main>{children}</main>
+      <main className="min-w-0 overflow-x-clip">{children}</main>
       <Footer />
       <WhatsAppButton />
     </ImageZoomProvider>

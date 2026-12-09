@@ -203,14 +203,14 @@ export function ImageUploader(props: ImageUploaderProps) {
                     size="sm"
                     variant="outline"
                     onClick={() => moveImage(idx, 0)}
-                    className="w-full min-h-9 rounded-lg text-xs"
+                    className="w-full min-h-11 rounded-xl text-xs font-medium"
                   >
                     <Star className="w-3.5 h-3.5 mr-1 text-[oklch(0.60_0.12_40)]" />
                     Jadikan Utama
                   </Button>
                 )}
 
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1.5">
                   <Button
                     type="button"
                     size="sm"
@@ -218,7 +218,7 @@ export function ImageUploader(props: ImageUploaderProps) {
                     disabled={idx === 0}
                     onClick={() => moveImage(idx, idx - 1)}
                     aria-label="Geser ke kiri"
-                    className="flex-1 min-h-9 rounded-lg"
+                    className="flex-1 min-h-11 rounded-xl"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </Button>
@@ -229,7 +229,7 @@ export function ImageUploader(props: ImageUploaderProps) {
                     disabled={idx === props.value.length - 1}
                     onClick={() => moveImage(idx, idx + 1)}
                     aria-label="Geser ke kanan"
-                    className="flex-1 min-h-9 rounded-lg"
+                    className="flex-1 min-h-11 rounded-xl"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </Button>
@@ -239,7 +239,7 @@ export function ImageUploader(props: ImageUploaderProps) {
                     variant="outline"
                     onClick={() => removeImageAt(idx)}
                     aria-label="Hapus foto"
-                    className="min-h-9 px-2.5 rounded-lg text-red-700 border-red-200 hover:bg-red-50"
+                    className="min-h-11 min-w-11 px-3 rounded-xl text-red-700 border-red-200 hover:bg-red-50"
                   >
                     ✕
                   </Button>
@@ -288,16 +288,16 @@ export function ImageUploader(props: ImageUploaderProps) {
           variant="outline"
           disabled={isUploading}
           onClick={() => inputRef.current?.click()}
-          className="w-full sm:w-auto min-h-12 px-5 rounded-xl bg-white border-[oklch(0.87_0.022_75)] text-[oklch(0.18_0.015_60)] font-semibold hover:bg-[oklch(0.975_0.012_80)]"
+          className="w-full sm:w-auto min-h-12 h-auto py-3 px-5 rounded-xl bg-white border-[oklch(0.87_0.022_75)] text-[oklch(0.18_0.015_60)] font-semibold hover:bg-[oklch(0.975_0.012_80)] whitespace-normal text-center"
         >
           {isUploading ? (
             <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin text-[oklch(0.60_0.12_40)]" />
+              <Loader2 className="w-4 h-4 mr-2 animate-spin text-[oklch(0.60_0.12_40)] shrink-0" />
               Mengunggah ({uploadingCount})...
             </>
           ) : (
             <>
-              <ImagePlus className="w-4 h-4 mr-2 text-[oklch(0.60_0.12_40)]" />
+              <ImagePlus className="w-4 h-4 mr-2 text-[oklch(0.60_0.12_40)] shrink-0" />
               Pilih Foto dari Galeri / Kamera
             </>
           )}
@@ -313,7 +313,7 @@ export function ImageUploader(props: ImageUploaderProps) {
         <button
           type="button"
           onClick={() => setShowLinkFallback((v) => !v)}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[oklch(0.45_0.02_70)] hover:text-[oklch(0.60_0.12_40)] py-1"
+          className="inline-flex items-center gap-1.5 min-h-10 text-xs font-medium text-[oklch(0.45_0.02_70)] hover:text-[oklch(0.60_0.12_40)] py-1"
         >
           <Link2 className="w-3.5 h-3.5" />
           <span>Atau tempel link gambar</span>
@@ -323,18 +323,18 @@ export function ImageUploader(props: ImageUploaderProps) {
         </button>
 
         {showLinkFallback && (
-          <div className="mt-2 flex gap-2">
+          <div className="mt-2 flex flex-col sm:flex-row gap-2">
             <Input
               value={manualUrl}
               onChange={(e) => setManualUrl(e.target.value)}
               placeholder="/product-tas-bundar.png atau https://..."
-              className="h-10 bg-white"
+              className="h-11 bg-white"
             />
             <Button
               type="button"
               variant="outline"
               onClick={handleApplyManualUrl}
-              className="min-h-10 px-4 rounded-xl shrink-0"
+              className="min-h-11 px-4 rounded-xl shrink-0"
             >
               Pakai
             </Button>

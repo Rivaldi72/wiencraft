@@ -273,11 +273,11 @@ export function ProductsManager({
   const parsedPricePreview = form.price.trim() !== "" ? Number(form.price) : null;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-serif text-3xl font-bold text-[oklch(0.18_0.015_60)]">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[oklch(0.18_0.015_60)]">
             Katalog Produk
           </h1>
           <p className="text-sm text-[oklch(0.45_0.02_70)] mt-1">
@@ -287,18 +287,19 @@ export function ProductsManager({
 
         <Button
           onClick={openCreate}
-          className="min-h-11 px-5 rounded-full bg-[oklch(0.60_0.12_40)] hover:bg-[oklch(0.54_0.13_40)] text-[oklch(0.975_0.012_80)] font-semibold self-start sm:self-auto"
+          className="w-full sm:w-auto min-h-11 px-5 rounded-full bg-[oklch(0.60_0.12_40)] hover:bg-[oklch(0.54_0.13_40)] text-[oklch(0.975_0.012_80)] font-semibold"
         >
           <Plus className="w-4 h-4 mr-1.5" /> + Tambah Produk
         </Button>
       </div>
 
       {/* Top Filter Bar */}
-      <div className="bg-white rounded-2xl border border-[oklch(0.87_0.022_75)] p-4 space-y-4">
-        <div className="flex flex-col md:flex-row gap-3">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-[oklch(0.50_0.02_70)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+      <div className="bg-white rounded-2xl border border-[oklch(0.87_0.022_75)] p-3.5 sm:p-4 space-y-3.5 sm:space-y-4">
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1 min-w-0">
+            <Search className="w-4 h-4 text-[oklch(0.50_0.02_70)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <Input
+              type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari nama produk, bahan, atau deskripsi..."
@@ -310,7 +311,7 @@ export function ProductsManager({
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
             aria-label="Filter kategori"
-            className="h-11 md:w-56 rounded-xl border border-[oklch(0.87_0.022_75)] bg-white px-3 text-sm"
+            className="h-11 w-full sm:w-52 md:w-56 rounded-xl border border-[oklch(0.87_0.022_75)] bg-white px-3 text-base md:text-sm"
           >
             <option value="all">Semua Kategori</option>
             {categories.map((c) => (
@@ -353,10 +354,10 @@ export function ProductsManager({
             return (
               <div
                 key={p.id}
-                className="bg-white rounded-2xl border border-[oklch(0.87_0.022_75)] p-4 flex flex-col lg:flex-row lg:items-center gap-4"
+                className="bg-white rounded-2xl border border-[oklch(0.87_0.022_75)] p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center gap-3.5 sm:gap-4"
               >
                 {/* Thumbnail + Summary */}
-                <div className="flex items-center gap-4 flex-1 min-w-0">
+                <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 flex-1 min-w-0">
                   <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-[oklch(0.93_0.018_75)] border border-[oklch(0.87_0.022_75)] shrink-0">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -367,8 +368,8 @@ export function ProductsManager({
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h2 className="font-serif text-lg font-bold text-[oklch(0.18_0.015_60)] truncate">
+                    <div className="flex items-start justify-between gap-2">
+                      <h2 className="font-serif text-base sm:text-lg font-bold text-[oklch(0.18_0.015_60)] line-clamp-2 leading-snug">
                         {p.name}
                       </h2>
                       {p.status === "published" && (
@@ -377,7 +378,7 @@ export function ProductsManager({
                           target="_blank"
                           rel="noreferrer"
                           title="Lihat halaman produk di toko"
-                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[oklch(0.60_0.12_40)] hover:underline"
+                          className="inline-flex items-center gap-1 min-h-8 px-2 rounded-lg text-[11px] font-medium text-[oklch(0.60_0.12_40)] hover:underline shrink-0"
                         >
                           Lihat <ExternalLink className="w-3 h-3" />
                         </a>
@@ -403,13 +404,13 @@ export function ProductsManager({
                 </div>
 
                 {/* Touch-friendly actions */}
-                <div className="flex items-center flex-wrap gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-[oklch(0.93_0.018_75)]">
+                <div className="grid grid-cols-2 sm:flex sm:items-center sm:flex-wrap gap-2 w-full lg:w-auto pt-3 lg:pt-0 border-t lg:border-t-0 border-[oklch(0.93_0.018_75)]">
                   <Button
                     type="button"
                     variant="outline"
                     disabled={isBusy}
                     onClick={() => handleToggleStatus(p)}
-                    className="min-h-11 px-3.5 rounded-xl text-xs font-semibold"
+                    className="min-h-11 px-3 rounded-xl text-xs font-semibold justify-center"
                   >
                     {p.status === "published" ? "Jadikan Draft" : "Tayangkan"}
                   </Button>
@@ -419,18 +420,18 @@ export function ProductsManager({
                     variant="outline"
                     disabled={isBusy}
                     onClick={() => handleToggleFeatured(p)}
-                    className={`min-h-11 px-3.5 rounded-xl text-xs font-semibold ${
+                    className={`min-h-11 px-3 rounded-xl text-xs font-semibold justify-center ${
                       p.featured
                         ? "border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"
                         : ""
                     }`}
                   >
                     <Star
-                      className={`w-4 h-4 mr-1.5 ${
+                      className={`w-4 h-4 mr-1.5 shrink-0 ${
                         p.featured ? "fill-amber-500 text-amber-500" : ""
                       }`}
                     />
-                    {p.featured ? "Unggulan" : "Jadikan Unggulan"}
+                    <span className="truncate">{p.featured ? "Unggulan" : "Jadikan Unggulan"}</span>
                   </Button>
 
                   <Button
@@ -438,7 +439,7 @@ export function ProductsManager({
                     variant="outline"
                     disabled={isBusy}
                     onClick={() => openEdit(p)}
-                    className="min-h-11 px-3.5 rounded-xl text-xs font-semibold"
+                    className="min-h-11 px-3.5 rounded-xl text-xs font-semibold justify-center"
                   >
                     <Pencil className="w-4 h-4 mr-1.5" /> Edit
                   </Button>
@@ -448,7 +449,7 @@ export function ProductsManager({
                     variant="outline"
                     disabled={isBusy}
                     onClick={() => setDeleteTarget(p)}
-                    className="min-h-11 px-3.5 rounded-xl text-xs font-semibold text-red-700 border-red-200 hover:bg-red-50"
+                    className="min-h-11 px-3.5 rounded-xl text-xs font-semibold justify-center text-red-700 border-red-200 hover:bg-red-50"
                   >
                     <Trash2 className="w-4 h-4 mr-1.5" /> Hapus
                   </Button>
@@ -489,8 +490,8 @@ export function ProductsManager({
 
       {/* Guided Add / Edit Dialog */}
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
-        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto p-6">
-          <DialogHeader>
+        <DialogContent className="w-[calc(100vw-1.5rem)] sm:max-w-2xl max-h-[90dvh] flex flex-col gap-0 p-0 overflow-hidden">
+          <DialogHeader className="px-5 pt-5 pb-4 pr-12 border-b border-[oklch(0.90_0.020_75)] shrink-0">
             <DialogTitle className="font-serif text-xl">
               {editingId ? "Edit Produk" : "Tambah Produk Baru"}
             </DialogTitle>
@@ -499,246 +500,250 @@ export function ProductsManager({
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleSubmit} className="space-y-5 mt-2">
-            {/* Photos */}
-            <ImageUploader
-              mode="multiple"
-              label="Foto Produk"
-              value={form.images}
-              onChange={(urls) => setForm((prev) => ({ ...prev, images: urls }))}
-            />
-
-            {/* Product Name */}
-            <div className="space-y-1.5">
-              <Label htmlFor="prod-name">Nama Produk</Label>
-              <Input
-                id="prod-name"
-                value={form.name}
-                onChange={(e) => {
-                  const nextName = e.target.value;
-                  setForm((prev) => ({
-                    ...prev,
-                    name: nextName,
-                    slug: !editingId && !slugTouched ? slugify(nextName) : prev.slug,
-                  }));
-                }}
-                placeholder="Contoh: Tas Rajut Bundar Pastel"
-                className="h-11"
-                required
+          <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5 overscroll-contain">
+              {/* Photos */}
+              <ImageUploader
+                mode="multiple"
+                label="Foto Produk"
+                value={form.images}
+                onChange={(urls) => setForm((prev) => ({ ...prev, images: urls }))}
               />
-              {fieldErrors.name && (
-                <p className="text-xs text-red-600">{fieldErrors.name[0]}</p>
-              )}
-            </div>
 
-            {/* Category + Price */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Product Name */}
               <div className="space-y-1.5">
-                <Label htmlFor="prod-category">Kategori</Label>
-                <select
-                  id="prod-category"
-                  value={form.categoryId}
-                  onChange={(e) =>
-                    setForm((prev) => ({ ...prev, categoryId: e.target.value }))
-                  }
-                  className="w-full h-11 rounded-xl border border-[oklch(0.87_0.022_75)] bg-white px-3 text-sm"
-                >
-                  <option value="">Tanpa Kategori</option>
-                  {categories.map((c) => (
-                    <option key={c.id} value={String(c.id)}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-                {fieldErrors.categoryId && (
-                  <p className="text-xs text-red-600">{fieldErrors.categoryId[0]}</p>
+                <Label htmlFor="prod-name">Nama Produk</Label>
+                <Input
+                  id="prod-name"
+                  value={form.name}
+                  onChange={(e) => {
+                    const nextName = e.target.value;
+                    setForm((prev) => ({
+                      ...prev,
+                      name: nextName,
+                      slug: !editingId && !slugTouched ? slugify(nextName) : prev.slug,
+                    }));
+                  }}
+                  placeholder="Contoh: Tas Rajut Bundar Pastel"
+                  className="h-11"
+                  required
+                />
+                {fieldErrors.name && (
+                  <p className="text-xs text-red-600">{fieldErrors.name[0]}</p>
                 )}
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="prod-price">Harga (Rp, Opsional)</Label>
+              {/* Category + Price */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="prod-category">Kategori</Label>
+                  <select
+                    id="prod-category"
+                    value={form.categoryId}
+                    onChange={(e) =>
+                      setForm((prev) => ({ ...prev, categoryId: e.target.value }))
+                    }
+                    className="w-full h-11 rounded-xl border border-[oklch(0.87_0.022_75)] bg-white px-3 text-base md:text-sm"
+                  >
+                    <option value="">Tanpa Kategori</option>
+                    {categories.map((c) => (
+                      <option key={c.id} value={String(c.id)}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                  {fieldErrors.categoryId && (
+                    <p className="text-xs text-red-600">{fieldErrors.categoryId[0]}</p>
+                  )}
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="prod-price">Harga (Rp, Opsional)</Label>
+                  <Input
+                    id="prod-price"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    step={500}
+                    value={form.price}
+                    onChange={(e) =>
+                      setForm((prev) => ({ ...prev, price: e.target.value }))
+                    }
+                    placeholder="Contoh: 185000"
+                    className="h-11"
+                  />
+                  <p className="text-xs text-[oklch(0.50_0.02_70)]">
+                    {parsedPricePreview !== null && Number.isFinite(parsedPricePreview)
+                      ? `Tampil di toko: ${formatRupiah(parsedPricePreview)}`
+                      : 'Kosongkan agar tampil "Hubungi Kami"'}
+                  </p>
+                  {fieldErrors.price && (
+                    <p className="text-xs text-red-600">{fieldErrors.price[0]}</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Material + Quick Chips */}
+              <div className="space-y-2">
+                <Label htmlFor="prod-material">Bahan / Material</Label>
                 <Input
-                  id="prod-price"
-                  type="number"
-                  min={0}
-                  step={500}
-                  value={form.price}
+                  id="prod-material"
+                  value={form.material}
                   onChange={(e) =>
-                    setForm((prev) => ({ ...prev, price: e.target.value }))
+                    setForm((prev) => ({ ...prev, material: e.target.value }))
                   }
-                  placeholder="Contoh: 185000"
+                  placeholder="Contoh: Milk Cotton Yarn"
                   className="h-11"
                 />
-                <p className="text-xs text-[oklch(0.50_0.02_70)]">
-                  {parsedPricePreview !== null && Number.isFinite(parsedPricePreview)
-                    ? `Tampil di toko: ${formatRupiah(parsedPricePreview)}`
-                    : 'Kosongkan agar tampil "Hubungi Kami"'}
-                </p>
-                {fieldErrors.price && (
-                  <p className="text-xs text-red-600">{fieldErrors.price[0]}</p>
+                <div className="flex flex-wrap gap-2">
+                  {MATERIAL_CHIPS.map((chip) => (
+                    <button
+                      key={chip}
+                      type="button"
+                      onClick={() => setForm((prev) => ({ ...prev, material: chip }))}
+                      className="min-h-10 px-3.5 py-1.5 rounded-full text-xs font-medium bg-[oklch(0.95_0.020_80)] hover:bg-[oklch(0.90_0.025_75)] text-[oklch(0.35_0.02_65)] border border-[oklch(0.87_0.022_75)]"
+                    >
+                      + {chip}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Description */}
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-desc">Deskripsi Produk</Label>
+                <Textarea
+                  id="prod-desc"
+                  value={form.description}
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, description: e.target.value }))
+                  }
+                  placeholder="Ceritakan ukuran, keunikan, atau pilihan warna yang tersedia..."
+                  rows={4}
+                />
+              </div>
+
+              {/* Status Publikasi */}
+              <div className="space-y-2">
+                <Label>Status Publikasi</Label>
+                <div className="grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      { value: "published", label: "Tayang" },
+                      { value: "draft", label: "Draft" },
+                      { value: "archived", label: "Arsip" },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setForm((prev) => ({ ...prev, status: opt.value }))}
+                      className={`min-h-11 rounded-xl text-xs sm:text-sm font-semibold border transition-colors ${
+                        form.status === opt.value
+                          ? "bg-[oklch(0.60_0.12_40)] text-[oklch(0.975_0.012_80)] border-[oklch(0.60_0.12_40)]"
+                          : "bg-white text-[oklch(0.35_0.02_65)] border-[oklch(0.87_0.022_75)] hover:bg-[oklch(0.95_0.020_80)]"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Featured Switch */}
+              <label className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-[oklch(0.87_0.022_75)] bg-[oklch(0.975_0.012_80)] cursor-pointer min-h-12">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-[oklch(0.18_0.015_60)]">
+                    Tampilkan di Halaman Depan (Unggulan)
+                  </p>
+                  <p className="text-xs text-[oklch(0.50_0.02_70)]">
+                    Produk unggulan muncul di bagian Produk Pilihan pada beranda
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={form.featured}
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, featured: e.target.checked }))
+                  }
+                  className="w-5 h-5 shrink-0 accent-[oklch(0.60_0.12_40)]"
+                />
+              </label>
+
+              {/* Collapsible Advanced Settings */}
+              <div className="rounded-xl border border-[oklch(0.87_0.022_75)] p-3.5">
+                <button
+                  type="button"
+                  onClick={() => setShowAdvanced((v) => !v)}
+                  className="w-full flex items-center justify-between text-xs font-semibold text-[oklch(0.40_0.02_65)] min-h-10"
+                >
+                  <span>Pengaturan Lanjutan (Slug, Urutan &amp; SEO)</span>
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform ${showAdvanced ? "rotate-180" : ""}`}
+                  />
+                </button>
+
+                {showAdvanced && (
+                  <div className="mt-4 space-y-3 pt-3 border-t border-[oklch(0.90_0.020_75)]">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-1.5">
+                        <Label htmlFor="prod-slug">Slug URL</Label>
+                        <Input
+                          id="prod-slug"
+                          value={form.slug}
+                          onChange={(e) => {
+                            setSlugTouched(true);
+                            setForm((prev) => ({ ...prev, slug: e.target.value }));
+                          }}
+                          className="h-11"
+                        />
+                        {fieldErrors.slug && (
+                          <p className="text-xs text-red-600">{fieldErrors.slug[0]}</p>
+                        )}
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="prod-sort">Urutan Tampil</Label>
+                        <Input
+                          id="prod-sort"
+                          type="number"
+                          inputMode="numeric"
+                          min={0}
+                          value={form.sortOrder}
+                          onChange={(e) =>
+                            setForm((prev) => ({ ...prev, sortOrder: e.target.value }))
+                          }
+                          className="h-11"
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="prod-seo-title">Judul SEO (Google)</Label>
+                      <Input
+                        id="prod-seo-title"
+                        value={form.seoTitle}
+                        onChange={(e) =>
+                          setForm((prev) => ({ ...prev, seoTitle: e.target.value }))
+                        }
+                        className="h-11"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="prod-seo-desc">Deskripsi SEO (Google)</Label>
+                      <Textarea
+                        id="prod-seo-desc"
+                        value={form.seoDesc}
+                        onChange={(e) =>
+                          setForm((prev) => ({ ...prev, seoDesc: e.target.value }))
+                        }
+                        rows={2}
+                      />
+                    </div>
+                  </div>
                 )}
               </div>
             </div>
 
-            {/* Material + Quick Chips */}
-            <div className="space-y-2">
-              <Label htmlFor="prod-material">Bahan / Material</Label>
-              <Input
-                id="prod-material"
-                value={form.material}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, material: e.target.value }))
-                }
-                placeholder="Contoh: Milk Cotton Yarn"
-                className="h-11"
-              />
-              <div className="flex flex-wrap gap-1.5">
-                {MATERIAL_CHIPS.map((chip) => (
-                  <button
-                    key={chip}
-                    type="button"
-                    onClick={() => setForm((prev) => ({ ...prev, material: chip }))}
-                    className="px-3 py-1 rounded-full text-xs font-medium bg-[oklch(0.95_0.020_80)] hover:bg-[oklch(0.90_0.025_75)] text-[oklch(0.35_0.02_65)] border border-[oklch(0.87_0.022_75)]"
-                  >
-                    + {chip}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Description */}
-            <div className="space-y-1.5">
-              <Label htmlFor="prod-desc">Deskripsi Produk</Label>
-              <Textarea
-                id="prod-desc"
-                value={form.description}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, description: e.target.value }))
-                }
-                placeholder="Ceritakan ukuran, keunikan, atau pilihan warna yang tersedia..."
-                rows={4}
-              />
-            </div>
-
-            {/* Status Publikasi */}
-            <div className="space-y-2">
-              <Label>Status Publikasi</Label>
-              <div className="grid grid-cols-3 gap-2">
-                {(
-                  [
-                    { value: "published", label: "Tayang" },
-                    { value: "draft", label: "Draft" },
-                    { value: "archived", label: "Arsip" },
-                  ] as const
-                ).map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => setForm((prev) => ({ ...prev, status: opt.value }))}
-                    className={`min-h-11 rounded-xl text-sm font-semibold border transition-colors ${
-                      form.status === opt.value
-                        ? "bg-[oklch(0.60_0.12_40)] text-[oklch(0.975_0.012_80)] border-[oklch(0.60_0.12_40)]"
-                        : "bg-white text-[oklch(0.35_0.02_65)] border-[oklch(0.87_0.022_75)] hover:bg-[oklch(0.95_0.020_80)]"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Featured Switch */}
-            <label className="flex items-center justify-between p-3.5 rounded-xl border border-[oklch(0.87_0.022_75)] bg-[oklch(0.975_0.012_80)] cursor-pointer min-h-12">
-              <div>
-                <p className="text-sm font-semibold text-[oklch(0.18_0.015_60)]">
-                  Tampilkan di Halaman Depan (Unggulan)
-                </p>
-                <p className="text-xs text-[oklch(0.50_0.02_70)]">
-                  Produk unggulan muncul di bagian Produk Pilihan pada beranda
-                </p>
-              </div>
-              <input
-                type="checkbox"
-                checked={form.featured}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, featured: e.target.checked }))
-                }
-                className="w-5 h-5 accent-[oklch(0.60_0.12_40)]"
-              />
-            </label>
-
-            {/* Collapsible Advanced Settings */}
-            <div className="rounded-xl border border-[oklch(0.87_0.022_75)] p-3.5">
-              <button
-                type="button"
-                onClick={() => setShowAdvanced((v) => !v)}
-                className="w-full flex items-center justify-between text-xs font-semibold text-[oklch(0.40_0.02_65)] min-h-8"
-              >
-                <span>Pengaturan Lanjutan (Slug, Urutan &amp; SEO)</span>
-                <ChevronDown
-                  className={`w-4 h-4 transition-transform ${showAdvanced ? "rotate-180" : ""}`}
-                />
-              </button>
-
-              {showAdvanced && (
-                <div className="mt-4 space-y-3 pt-3 border-t border-[oklch(0.90_0.020_75)]">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="space-y-1.5">
-                      <Label htmlFor="prod-slug">Slug URL</Label>
-                      <Input
-                        id="prod-slug"
-                        value={form.slug}
-                        onChange={(e) => {
-                          setSlugTouched(true);
-                          setForm((prev) => ({ ...prev, slug: e.target.value }));
-                        }}
-                        className="h-10"
-                      />
-                      {fieldErrors.slug && (
-                        <p className="text-xs text-red-600">{fieldErrors.slug[0]}</p>
-                      )}
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="prod-sort">Urutan Tampil</Label>
-                      <Input
-                        id="prod-sort"
-                        type="number"
-                        min={0}
-                        value={form.sortOrder}
-                        onChange={(e) =>
-                          setForm((prev) => ({ ...prev, sortOrder: e.target.value }))
-                        }
-                        className="h-10"
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="prod-seo-title">Judul SEO (Google)</Label>
-                    <Input
-                      id="prod-seo-title"
-                      value={form.seoTitle}
-                      onChange={(e) =>
-                        setForm((prev) => ({ ...prev, seoTitle: e.target.value }))
-                      }
-                      className="h-10"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="prod-seo-desc">Deskripsi SEO (Google)</Label>
-                    <Textarea
-                      id="prod-seo-desc"
-                      value={form.seoDesc}
-                      onChange={(e) =>
-                        setForm((prev) => ({ ...prev, seoDesc: e.target.value }))
-                      }
-                      rows={2}
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
+            <div className="px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-[oklch(0.90_0.020_75)] bg-white shrink-0 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
               <Button
                 type="button"
                 variant="outline"
@@ -770,7 +775,7 @@ export function ProductsManager({
           if (!open) setDeleteTarget(null);
         }}
       >
-        <DialogContent className="sm:max-w-md p-6">
+        <DialogContent className="w-[calc(100vw-1.5rem)] sm:max-w-md max-h-[90dvh] overflow-y-auto p-5 sm:p-6">
           {deleteTarget && (
             <>
               <DialogHeader>

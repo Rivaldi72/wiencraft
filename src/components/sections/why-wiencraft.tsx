@@ -35,23 +35,23 @@ const reasons = [
 
 export function WhyWienCraft() {
   return (
-    <section className="py-24 bg-[oklch(0.975_0.012_80)]">
-      <div className="max-w-7xl mx-auto px-6 lg:px-10">
+    <section className="py-14 sm:py-20 lg:py-24 bg-[oklch(0.975_0.012_80)]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
         {/* Header */}
-        <div className="grid lg:grid-cols-2 gap-8 items-end mb-16">
+        <div className="grid lg:grid-cols-2 gap-4 sm:gap-8 items-end mb-10 sm:mb-16">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <div className="inline-flex items-center gap-2 mb-4">
+            <div className="inline-flex items-center gap-2 mb-3 sm:mb-4">
               <span className="w-6 h-px bg-[oklch(0.60_0.12_40)]" />
               <span className="text-[11px] tracking-[0.22em] uppercase font-medium text-[oklch(0.60_0.12_40)]">
                 Keunggulan
               </span>
             </div>
-            <h2 className="font-serif text-4xl lg:text-5xl font-bold text-[oklch(0.18_0.015_60)] leading-tight">
+            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-[oklch(0.18_0.015_60)] leading-tight">
               Kenapa{" "}
               <span className="italic text-[oklch(0.60_0.12_40)]">WienCraft?</span>
             </h2>
@@ -61,7 +61,7 @@ export function WhyWienCraft() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-[oklch(0.45_0.02_70)] text-base lg:text-lg leading-relaxed max-w-md lg:text-right lg:ml-auto"
+            className="text-[oklch(0.45_0.02_70)] text-sm sm:text-base lg:text-lg leading-relaxed max-w-md lg:text-right lg:ml-auto"
           >
             Bukan sekadar produk. WienCraft membawa cerita, kehangatan, dan
             keunikan dalam setiap rajutan yang kami buat.
@@ -69,7 +69,7 @@ export function WhyWienCraft() {
         </div>
 
         {/* Cards grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           {reasons.map((r, i) => (
             <motion.div
               key={r.title}
@@ -77,7 +77,7 @@ export function WhyWienCraft() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.55, delay: i * 0.08 }}
-              className="group relative p-7 rounded-[1.5rem] border border-[oklch(0.87_0.022_75)] bg-[oklch(0.98_0.008_78)] hover:shadow-lg hover:shadow-[oklch(0.18_0.015_60/6%)] hover:-translate-y-1 transition-all duration-300 cursor-default overflow-hidden"
+              className="group relative p-5 sm:p-7 rounded-[1.5rem] border border-[oklch(0.87_0.022_75)] bg-[oklch(0.98_0.008_78)] hover:shadow-lg hover:shadow-[oklch(0.18_0.015_60/6%)] hover:-translate-y-1 transition-all duration-300 cursor-default overflow-hidden"
             >
               {/* Background accent on hover */}
               <div

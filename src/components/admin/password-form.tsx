@@ -103,7 +103,7 @@ export function PasswordForm() {
       <Button
         type="submit"
         disabled={saving}
-        className="min-h-11 px-6 rounded-full bg-[oklch(0.60_0.12_40)] hover:bg-[oklch(0.54_0.13_40)] text-[oklch(0.975_0.012_80)] font-semibold"
+        className="w-full sm:w-auto min-h-11 px-6 rounded-full bg-[oklch(0.60_0.12_40)] hover:bg-[oklch(0.54_0.13_40)] text-[oklch(0.975_0.012_80)] font-semibold"
       >
         <KeyRound className="w-4 h-4 mr-2" />
         {saving ? "Menyimpan..." : "Simpan Password Baru"}

@@ -97,13 +97,13 @@ export default async function BlogDetailPage({ params }: Props) {
   }
 
   return (
-    <div className="min-h-screen bg-[oklch(0.975_0.012_80)]">
-      <section className="pt-14 pb-24">
-        <div className="max-w-4xl mx-auto px-6 lg:px-10">
+    <div className="min-h-dvh bg-[oklch(0.975_0.012_80)]">
+      <section className="pt-8 sm:pt-14 pb-16 sm:pb-24">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-10">
           {/* Back button */}
           <Link
             href="/blog"
-            className="inline-flex items-center gap-2 text-sm text-[oklch(0.50_0.02_70)] hover:text-[oklch(0.60_0.12_40)] transition-colors mb-10 group"
+            className="inline-flex items-center gap-2 min-h-11 text-sm text-[oklch(0.50_0.02_70)] hover:text-[oklch(0.60_0.12_40)] transition-colors mb-6 sm:mb-10 group"
           >
             <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
             Kembali ke Blog
@@ -115,7 +115,7 @@ export default async function BlogDetailPage({ params }: Props) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <div className="flex items-center gap-3 mb-6">
+            <div className="flex flex-wrap items-center gap-3 mb-5 sm:mb-6">
               <span className="px-3 py-1 rounded-full bg-[oklch(0.60_0.12_40)] text-[oklch(0.975_0.012_80)] text-[10px] tracking-widest uppercase font-bold">
                 {post.category || "Artikel"}
               </span>
@@ -129,13 +129,13 @@ export default async function BlogDetailPage({ params }: Props) {
               </div>
             </div>
 
-            <h1 className="font-serif text-4xl lg:text-5xl font-bold text-[oklch(0.18_0.015_60)] leading-tight mb-8">
+            <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-[oklch(0.18_0.015_60)] leading-tight mb-6 sm:mb-8 break-words">
               {post.title}
             </h1>
 
-            <div className="flex flex-wrap items-center gap-6 py-6 border-y border-[oklch(0.87_0.022_75)] mb-12">
+            <div className="flex flex-wrap items-center gap-4 sm:gap-6 py-4 sm:py-6 border-y border-[oklch(0.87_0.022_75)] mb-8 sm:mb-12">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-[oklch(0.60_0.12_40/12%)] flex items-center justify-center border border-[oklch(0.60_0.12_40/20%)]">
+                <div className="w-8 h-8 rounded-full bg-[oklch(0.60_0.12_40/12%)] flex items-center justify-center border border-[oklch(0.60_0.12_40/20%)] shrink-0">
                   <User className="w-4 h-4 text-[oklch(0.60_0.12_40)]" />
                 </div>
                 <span className="text-sm font-medium text-[oklch(0.28_0.01_60)]">
@@ -145,7 +145,7 @@ export default async function BlogDetailPage({ params }: Props) {
 
               {(post.tags?.length ?? 0) > 0 && (
                 <div className="flex items-center gap-2 text-xs text-[oklch(0.50_0.02_70)]">
-                  <Tag className="w-3.5 h-3.5" />
+                  <Tag className="w-3.5 h-3.5 shrink-0" />
                   <div className="flex flex-wrap gap-2">
                     {post.tags?.map((tag) => (
                       <span
@@ -166,7 +166,7 @@ export default async function BlogDetailPage({ params }: Props) {
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="relative aspect-[16/9] rounded-[2rem] overflow-hidden mb-16 shadow-2xl shadow-[oklch(0.18_0.015_60/10%)] bg-[oklch(0.90_0.025_75)]"
+            className="relative aspect-[16/9] rounded-2xl sm:rounded-[2rem] overflow-hidden mb-10 sm:mb-16 shadow-2xl shadow-[oklch(0.18_0.015_60/10%)] bg-[oklch(0.90_0.025_75)]"
           >
             <ZoomableImage
               src={post.thumbnail || "/placeholder-craft.svg"}
@@ -187,23 +187,23 @@ export default async function BlogDetailPage({ params }: Props) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.4 }}
-            className="prose prose-stone max-w-none"
+            className="prose prose-stone max-w-none break-words"
           >
             {renderContent(post.content)}
           </MotionDiv>
 
           {/* CTA */}
-          <div className="mt-20 p-10 rounded-[2rem] bg-[oklch(0.18_0.015_60)] text-center">
-            <h2 className="font-serif text-2xl font-bold text-[oklch(0.975_0.012_80)] mb-4">
+          <div className="mt-12 sm:mt-20 p-6 sm:p-10 rounded-2xl sm:rounded-[2rem] bg-[oklch(0.18_0.015_60)] text-center">
+            <h2 className="font-serif text-2xl font-bold text-[oklch(0.975_0.012_80)] mb-3 sm:mb-4">
               Tertarik dengan hasil karya kami?
             </h2>
-            <p className="text-[oklch(0.60_0.02_70)] mb-8 max-w-lg mx-auto">
+            <p className="text-sm sm:text-base text-[oklch(0.60_0.02_70)] mb-6 sm:mb-8 max-w-lg mx-auto">
               Setiap rajutan di WienCraft dibuat dengan standar kualitas tinggi yang sama dengan
               tutorial di atas.
             </p>
             <Link
               href="/products"
-              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[oklch(0.60_0.12_40)] text-[oklch(0.975_0.012_80)] font-bold hover:bg-[oklch(0.54_0.13_40)] transition-colors"
+              className="inline-flex items-center justify-center min-h-11 w-full sm:w-auto gap-2 px-8 py-3.5 rounded-full bg-[oklch(0.60_0.12_40)] text-[oklch(0.975_0.012_80)] font-bold hover:bg-[oklch(0.54_0.13_40)] transition-colors"
             >
               Lihat Katalog Produk
             </Link>
