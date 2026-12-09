@@ -1,8 +1,10 @@
 node_modules
 .next
 .git
-.env
 .env*
-!.env.example
+.admin-credentials
 sqlite.db*
+.vercel
+docker-compose*.yml
 data/
+*.md

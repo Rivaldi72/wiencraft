@@ -41,6 +41,7 @@ yarn-error.log*
 # local databases and persistent data
 sqlite.db*
 data/
+.admin-credentials
 
 # vercel
 .vercel

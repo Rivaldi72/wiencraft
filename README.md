@@ -6,9 +6,9 @@
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?logo=typescript)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss)
-![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql)
 
-🔗 **Live:** https://wiencraft.vercel.app
+🔗 **Live:** https://wiencraft.site
 
 ---
 
@@ -55,10 +55,10 @@ WienCraft adalah website modern untuk UMKM kerajinan tangan rajut yang berfungsi
 | **Styling** | Tailwind CSS v4 + shadcn/ui |
 | **Animation** | Framer Motion |
 | **Backend** | Next.js Server Actions + Route Handlers |
-| **Database** | SQLite (Drizzle ORM) |
-| **Auth** | JWT cookie-based (jose) |
+| **Database** | PostgreSQL (Drizzle ORM) |
+| **Auth** | JWT cookie-based (`jose`, HS256) |
 | **Validation** | Zod |
-| **Deployment** | Vercel |
+| **Deployment** | Docker Compose |
 
 ---
 
@@ -183,8 +183,8 @@ cd wiencraft
 # Install dependencies
 npm install
 
-# Push schema database
-npx drizzle-kit push
+# Jalankan migrasi database
+npm run db:migrate
 
 # Jalankan development server
 npm run dev
@@ -207,35 +207,31 @@ npm start
 |-------|-------|
 | URL | `/admin/login` |
 | Username | `admin` |
-| Password | `admin123` |
 
-> ⚠️ **Penting:** Ganti password default segera setelah login pertama kali.
+Untuk mengatur atau mereset password admin via server CLI:
+
+```bash
+NEW_ADMIN_PASSWORD="password-kuat-minimal-12-karakter" npm run admin:reset-password
+```
+
+Setelah login, Anda juga dapat mengganti password kapan saja melalui menu **Akun & Keamanan** di `/admin/settings`.
 
 ---
 
 ## Deployment
 
-Deploy otomatis ke Vercel. Setiap push ke branch `main` akan trigger redeploy.
+Deploy menggunakan Docker Compose dengan `.env.production`:
 
 ```bash
-npx vercel --prod
+./scripts/deploy.sh
 ```
 
 ---
 
 ## Catatan Teknis
 
-### SQLite di Vercel
-SQLite di Vercel bersifat **ephemeral** (tidak persisten). Data akan hilang saat redeploy. Untuk production dengan data persisten, migrasikan ke:
-
-- **PostgreSQL** (Neon / Supabase / Vercel Postgres)
-- Tambahkan environment variable `DATABASE_URL`
-
-### Migrasi ke PostgreSQL
-1. Setup database PostgreSQL
-2. Update `drizzle.config.ts` ke dialect `postgresql`
-3. Update `src/db/index.ts` ke driver PostgreSQL
-4. Jalankan `npx drizzle-kit push`
+- **PostgreSQL + Drizzle Migrations:** Schema dikelola dengan `drizzle/` (`npm run db:migrate`). Jangan jalankan `drizzle-kit push --force` di production.
+- **Persistent Media Uploads:** Foto produk dan blog disimpan pada volume persisten `UPLOAD_DIR` (`/app/data/uploads` di container) dan disajikan lewat `/api/media/*`.
 
 ---
 

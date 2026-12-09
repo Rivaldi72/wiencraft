@@ -1,15 +1,28 @@
 services:
   wiencraft:
-    build: .
     container_name: wiencraft
-    restart: unless-stopped
-    ports:
-      - "3003:3000"
+    image: wiencraft:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://wiencraft.site}
+        NEXT_PUBLIC_GA_MEASUREMENT_ID: ${NEXT_PUBLIC_GA_MEASUREMENT_ID:-}
+        NEXT_PUBLIC_WHATSAPP_NUMBER: ${NEXT_PUBLIC_WHATSAPP_NUMBER:-6281265014539}
+        NEXT_PUBLIC_WHATSAPP_MESSAGE: ${NEXT_PUBLIC_WHATSAPP_MESSAGE:-Halo WienCraft, saya tertarik dengan produk rajut handmade-nya.}
     env_file:
       - .env.production
-    environment:
-      DATABASE_URL: ${DATABASE_URL}
-      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://wiencraft.site}
+    volumes:
+      - /home/ali/wiencraft-data/uploads:/app/data/uploads:rw
+    ports:
+      - "3003:3000"
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 384m
+    cpus: 1.0
     networks:
       - projects-network
 
