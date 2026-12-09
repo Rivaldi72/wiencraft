@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { whatsappUrl } from "@/lib/constants";
 
 export function WhatsAppButton() {
   const [visible, setVisible] = useState(false);
@@ -51,7 +52,7 @@ export function WhatsAppButton() {
 
           {/* FAB */}
           <a
-            href="https://wa.me/6281265014539?text=Halo%20WienCraft%2C%20saya%20tertarik%20dengan%20produk%20rajutnya."
+            href={whatsappUrl()}
             target="_blank"
             rel="noreferrer"
             aria-label="Chat via WhatsApp"

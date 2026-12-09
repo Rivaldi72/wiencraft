@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
-import { db } from "@/db";
-import { blogs, products } from "@/db/schema";
-import { eq } from "drizzle-orm";
 import { SITE_URL } from "@/lib/constants";
+import { listAllPublishedBlogsForSitemap } from "@/server/repositories/blogs.repo";
+import { listAllPublishedProductsForSitemap } from "@/server/repositories/products.repo";
+
+export const dynamic = "force-dynamic";
 
 const baseUrl = SITE_URL.replace(/\/$/, "");
 
@@ -26,12 +27,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/contact`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.7 },
   ];
 
-  let productRows: typeof products.$inferSelect[] = [];
-  let blogRows: typeof blogs.$inferSelect[] = [];
+  let productRows: Awaited<ReturnType<typeof listAllPublishedProductsForSitemap>> = [];
+  let blogRows: Awaited<ReturnType<typeof listAllPublishedBlogsForSitemap>> = [];
+
   try {
-    productRows = await db.select().from(products).where(eq(products.status, "published"));
-    blogRows = await db.select().from(blogs).where(eq(blogs.status, "published"));
-  } catch { /* build-time fallback */ }
+    [productRows, blogRows] = await Promise.all([
+      listAllPublishedProductsForSitemap(),
+      listAllPublishedBlogsForSitemap(),
+    ]);
+  } catch {
+    // Build-time fallback when DB is unreachable
+  }
 
   const productRoutes: MetadataRoute.Sitemap = productRows.map((product) => ({
     url: `${baseUrl}/products/${product.slug}`,

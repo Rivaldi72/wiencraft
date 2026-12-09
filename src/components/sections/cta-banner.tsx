@@ -2,6 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import { whatsappUrl } from "@/lib/constants";
 
 export function CTABanner() {
   return (
@@ -67,7 +68,7 @@ export function CTABanner() {
           {/* CTA buttons */}
           <div className="relative z-10 flex flex-col gap-3 w-full md:w-auto shrink-0">
             <a
-              href="https://wa.me/6281265014539?text=Halo%20WienCraft%2C%20saya%20ingin%20pesan%20custom%20produk%20rajut."
+              href={whatsappUrl("Halo WienCraft, saya ingin pesan custom produk rajut.")}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[oklch(0.60_0.12_40)] text-[oklch(0.975_0.012_80)] font-semibold text-sm hover:bg-[oklch(0.54_0.13_40)] transition-colors duration-200 whitespace-nowrap"

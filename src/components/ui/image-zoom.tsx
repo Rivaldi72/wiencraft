@@ -22,7 +22,7 @@ export function ImageZoomProvider({ children }: Props) {
 export function ZoomableImage({ src, children }: { src: string; alt: string; children: React.ReactNode }) {
   return (
     <PhotoView src={src}>
-      <div className="cursor-zoom-in">
+      <div className="relative w-full h-full cursor-zoom-in">
         {children}
       </div>
     </PhotoView>

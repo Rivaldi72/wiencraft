@@ -1,8 +1,7 @@
 import { Star } from "lucide-react";
-import { db } from "@/db";
-import { testimonials } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import type { Testimonial } from "@/db/schema";
 import { MotionDiv } from "@/components/motion-wrapper";
+import { listFeaturedTestimonials } from "@/server/repositories/testimonials.repo";
 
 const avatarColors = [
   "oklch(0.60 0.12 40)",
@@ -10,12 +9,16 @@ const avatarColors = [
   "oklch(0.58 0.06 95)",
 ];
 
-export async function Testimonials() {
-  const items = await db.select().from(testimonials).where(eq(testimonials.featured, true)).limit(3);
+interface TestimonialsProps {
+  items?: Testimonial[];
+}
+
+export async function Testimonials({ items }: TestimonialsProps = {}) {
+  const list = items ?? (await listFeaturedTestimonials(3));
+
   return (
     <section className="py-24 bg-[oklch(0.95_0.020_80)]">
       <div className="max-w-7xl mx-auto px-6 lg:px-10">
-
         {/* Header */}
         <div className="text-center mb-14">
           <div className="inline-flex items-center gap-2 mb-4">
@@ -35,7 +38,7 @@ export async function Testimonials() {
 
         {/* Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {items.map((t, i) => (
+          {list.map((t, i) => (
             <MotionDiv
               key={t.id}
               initial={{ opacity: 0, y: 24 }}
@@ -43,10 +46,9 @@ export async function Testimonials() {
               viewport={{ once: true }}
               transition={{ duration: 0.55, delay: i * 0.1 }}
               className={`relative p-7 rounded-[1.5rem] border border-[oklch(0.87_0.022_75)] bg-[oklch(0.98_0.008_78)] ${
-                i === 1 ? "md:-mt-4 md:mb-4" : ""  /* middle card elevated */
+                i === 1 ? "md:-mt-4 md:mb-4" : ""
               }`}
             >
-              {/* Quote mark */}
               <div
                 aria-hidden="true"
                 className="absolute top-4 right-6 font-serif text-7xl leading-none font-bold text-[oklch(0.87_0.022_75)] select-none pointer-events-none"
@@ -54,7 +56,6 @@ export async function Testimonials() {
                 &ldquo;
               </div>
 
-              {/* Stars */}
               <div className="flex items-center gap-1 mb-4">
                 {Array.from({ length: 5 }).map((_, idx) => (
                   <Star
@@ -64,12 +65,10 @@ export async function Testimonials() {
                 ))}
               </div>
 
-              {/* Content */}
               <blockquote className="text-[oklch(0.32_0.02_65)] text-sm leading-relaxed mb-6 relative z-10">
                 &ldquo;{t.content}&rdquo;
               </blockquote>
 
-              {/* Author */}
               <div className="flex items-center gap-3 pt-4 border-t border-[oklch(0.90_0.020_75)]">
                 <div
                   className="w-10 h-10 rounded-full flex items-center justify-center text-[oklch(0.975_0.012_80)] text-sm font-bold font-serif shrink-0"
@@ -95,7 +94,9 @@ export async function Testimonials() {
           ].map((s) => (
             <div key={s.label}>
               <p className="font-serif text-3xl font-bold text-[oklch(0.60_0.12_40)]">{s.value}</p>
-              <p className="text-xs uppercase tracking-widest text-[oklch(0.50_0.02_70)] mt-1 font-medium">{s.label}</p>
+              <p className="text-xs uppercase tracking-widest text-[oklch(0.50_0.02_70)] mt-1 font-medium">
+                {s.label}
+              </p>
             </div>
           ))}
         </div>

@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { Playfair_Display, Inter } from "next/font/google";
-import "./globals.css";
-import { Toaster } from "@/components/ui/sonner";
-import { Navbar } from "@/components/layout/navbar";
-import { Footer } from "@/components/layout/footer";
-import { WhatsAppButton } from "@/components/whatsapp-button";
 import { ThemeProvider } from "next-themes";
-import { ImageZoomProvider } from "@/components/ui/image-zoom";
-import { GOOGLE_ANALYTICS_ID, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/constants";
+import { Toaster } from "@/components/ui/sonner";
+import {
+  GOOGLE_ANALYTICS_ID,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/constants";
+import "./globals.css";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -26,10 +27,19 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: "WienCraft | Kerajinan Rajut Premium & Custom Order",
-    template: "%s | WienCraft Artisan"
+    template: "%s | WienCraft Artisan",
   },
   description: SITE_DESCRIPTION,
-  keywords: ["rajut handmade", "tas rajut premium", "amigurumi indonesia", "kado unik", "kerajinan tangan", "WienCraft", "custom order rajut", "buket bunga rajut"],
+  keywords: [
+    "rajut handmade",
+    "tas rajut premium",
+    "amigurumi indonesia",
+    "kado unik",
+    "kerajinan tangan",
+    "WienCraft",
+    "custom order rajut",
+    "buket bunga rajut",
+  ],
   authors: [{ name: "WienCraft Team", url: SITE_URL }],
   creator: SITE_NAME,
   publisher: SITE_NAME,
@@ -79,13 +89,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="id" suppressHydrationWarning>
       <body className={`${playfair.variable} ${inter.variable} font-sans antialiased`}>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-          <ImageZoomProvider>
-            <Navbar />
-            <main>{children}</main>
-            <Footer />
-            <WhatsAppButton />
-            <Toaster richColors position="top-right" />
-          </ImageZoomProvider>
+          {children}
+          <Toaster richColors position="top-right" />
         </ThemeProvider>
       </body>
       <GoogleAnalytics gaId={GOOGLE_ANALYTICS_ID} />

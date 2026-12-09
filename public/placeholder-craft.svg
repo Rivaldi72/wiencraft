@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" fill="none">
+  <rect width="800" height="800" fill="#F8F3EC"/>
+  <circle cx="400" cy="400" r="240" fill="#EFE4D6"/>
+  <circle cx="400" cy="400" r="180" stroke="#B86B4B" stroke-width="2.5" stroke-dasharray="8 8" opacity="0.55"/>
+  <path d="M330 430C330 375 375 330 430 330C465 330 490 355 490 390C490 435 445 470 390 470C350 470 330 450 330 430Z" stroke="#B86B4B" stroke-width="4" stroke-linecap="round"/>
+  <path d="M360 365C390 385 435 395 475 385" stroke="#B86B4B" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+  <path d="M348 405C385 425 435 432 480 418" stroke="#B86B4B" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+  <path d="M372 446C405 455 442 452 468 440" stroke="#B86B4B" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+  <path d="M295 495L350 440" stroke="#7A4632" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="290" cy="500" r="6" fill="#7A4632"/>
+  <text x="400" y="565" text-anchor="middle" font-family="Georgia, serif" font-size="28" font-weight="bold" fill="#2F2620" letter-spacing="2">WienCraft</text>
+  <text x="400" y="596" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#8A7668" letter-spacing="4">HANDMADE CROCHET</text>
+</svg>

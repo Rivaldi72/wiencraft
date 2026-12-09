@@ -1,23 +1,22 @@
 import Link from "next/link";
 import Image from "next/image";
 import { MotionArticle } from "@/components/motion-wrapper";
+import type { Blog } from "@/db/schema";
 
-// Single featured blog post — Tutorial Merajut with Flyer
-const featuredPost = {
-  slug: "tutorial-merajut-untuk-pemula",
-  title: "Tutorial Merajut untuk Pemula — Mulai dari Nol!",
-  excerpt:
-    "Ingin belajar merajut tapi bingung mulai dari mana? Panduan lengkap ini cocok untuk kamu yang baru pertama kali memegang jarum crochet.",
-  thumbnail: "/blog-flyer.png",
-  category: "Tutorial",
-  readingTime: "5 menit",
-};
+interface BlogPreviewProps {
+  post: Blog | null;
+}
 
-export async function BlogPreview() {
+function estimateReadingMinutes(content: string): string {
+  const words = content.trim().split(/\s+/).filter(Boolean).length;
+  const minutes = Math.max(1, Math.ceil(words / 180));
+  return `${minutes} menit`;
+}
+
+export function BlogPreview({ post }: BlogPreviewProps) {
   return (
     <section className="py-24 bg-[oklch(0.975_0.012_80)]">
       <div className="max-w-7xl mx-auto px-6 lg:px-10">
-
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-14">
           <div>
@@ -41,58 +40,59 @@ export async function BlogPreview() {
         </div>
 
         {/* Single large featured article */}
-        <MotionArticle
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.65 }}
-        >
-          <Link href={`/blog/${featuredPost.slug}`} className="group block">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-
-              {/* Image — large, editorial */}
-              <div className="lg:col-span-7 relative aspect-[16/10] rounded-[1.5rem] overflow-hidden bg-[oklch(0.90_0.025_75)]">
-                <Image
-                  src={featuredPost.thumbnail}
-                  alt={featuredPost.title}
-                  fill
-                  className="object-cover transition-transform duration-700 group-hover:scale-105"
-                  sizes="(max-width:768px) 90vw, 55vw"
-                />
-                <div className="absolute inset-0 bg-[oklch(0.18_0.015_60/0%)] group-hover:bg-[oklch(0.18_0.015_60/8%)] transition-colors duration-400 pointer-events-none" />
-              </div>
-
-              {/* Content */}
-              <div className="lg:col-span-5 flex flex-col justify-center">
-                {/* Tags */}
-                <div className="flex items-center gap-3 mb-5">
-                  <span className="text-[10px] tracking-widest uppercase font-bold px-3 py-1.5 rounded-full bg-[oklch(0.60_0.12_40)] text-[oklch(0.975_0.012_80)]">
-                    {featuredPost.category}
-                  </span>
-                  <span className="text-xs text-[oklch(0.55_0.02_70)]">
-                    {featuredPost.readingTime} baca
-                  </span>
+        {post ? (
+          <MotionArticle
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.65 }}
+          >
+            <Link href={`/blog/${post.slug}`} className="group block">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+                <div className="lg:col-span-7 relative aspect-[16/10] rounded-[1.5rem] overflow-hidden bg-[oklch(0.90_0.025_75)]">
+                  <Image
+                    src={post.thumbnail || "/placeholder-craft.svg"}
+                    alt={post.title}
+                    fill
+                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    sizes="(max-width:768px) 90vw, 55vw"
+                  />
+                  <div className="absolute inset-0 bg-[oklch(0.18_0.015_60/0%)] group-hover:bg-[oklch(0.18_0.015_60/8%)] transition-colors duration-400 pointer-events-none" />
                 </div>
 
-                {/* Title */}
-                <h3 className="font-serif text-2xl lg:text-3xl font-bold text-[oklch(0.18_0.015_60)] group-hover:text-[oklch(0.60_0.12_40)] transition-colors duration-200 leading-snug mb-4">
-                  {featuredPost.title}
-                </h3>
+                <div className="lg:col-span-5 flex flex-col justify-center">
+                  <div className="flex items-center gap-3 mb-5">
+                    <span className="text-[10px] tracking-widest uppercase font-bold px-3 py-1.5 rounded-full bg-[oklch(0.60_0.12_40)] text-[oklch(0.975_0.012_80)]">
+                      {post.category || "Artikel"}
+                    </span>
+                    <span className="text-xs text-[oklch(0.55_0.02_70)]">
+                      {estimateReadingMinutes(post.content)} baca
+                    </span>
+                  </div>
 
-                {/* Excerpt */}
-                <p className="text-sm text-[oklch(0.50_0.02_70)] leading-relaxed mb-6">
-                  {featuredPost.excerpt}
-                </p>
+                  <h3 className="font-serif text-2xl lg:text-3xl font-bold text-[oklch(0.18_0.015_60)] group-hover:text-[oklch(0.60_0.12_40)] transition-colors duration-200 leading-snug mb-4">
+                    {post.title}
+                  </h3>
 
-                {/* Read more */}
-                <div className="inline-flex items-center gap-2 text-sm font-semibold text-[oklch(0.60_0.12_40)] group-hover:gap-3 transition-all duration-200">
-                  <span>Baca Selengkapnya</span>
-                  <span>→</span>
+                  {post.excerpt && (
+                    <p className="text-sm text-[oklch(0.50_0.02_70)] leading-relaxed mb-6">
+                      {post.excerpt}
+                    </p>
+                  )}
+
+                  <div className="inline-flex items-center gap-2 text-sm font-semibold text-[oklch(0.60_0.12_40)] group-hover:gap-3 transition-all duration-200">
+                    <span>Baca Selengkapnya</span>
+                    <span>→</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          </Link>
-        </MotionArticle>
+            </Link>
+          </MotionArticle>
+        ) : (
+          <div className="rounded-[1.5rem] border border-dashed border-[oklch(0.87_0.022_75)] p-12 text-center text-sm text-[oklch(0.50_0.02_70)]">
+            Artikel inspirasi rajut terbaru sedang kami siapkan.
+          </div>
+        )}
 
         {/* Mobile see all */}
         <div className="mt-8 text-center md:hidden">

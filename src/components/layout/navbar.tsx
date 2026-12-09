@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { whatsappUrl } from "@/lib/constants";
 
 const navLinks = [
   { href: "/products", label: "Katalog" },
@@ -64,7 +65,7 @@ export function Navbar() {
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center gap-3">
             <a
-              href="https://wa.me/6281265014539?text=Halo%20WienCraft%2C%20saya%20tertarik%20dengan%20produk%20rajutnya."
+              href={whatsappUrl()}
               target="_blank"
               rel="noreferrer"
               className="text-sm font-semibold px-5 py-2 rounded-full bg-[oklch(0.60_0.12_40)] text-[oklch(0.975_0.012_80)] hover:bg-[oklch(0.54_0.13_40)] transition-colors duration-200"
@@ -122,7 +123,7 @@ export function Navbar() {
               </nav>
               <div className="mt-auto pt-8 border-t border-[oklch(0.87_0.022_75)]">
                 <a
-                  href="https://wa.me/6281265014539?text=Halo%20WienCraft%2C%20saya%20tertarik%20dengan%20produk%20rajutnya."
+                  href={whatsappUrl()}
                   target="_blank"
                   rel="noreferrer"
                   onClick={() => setOpen(false)}

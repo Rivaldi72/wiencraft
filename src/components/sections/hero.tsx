@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Sparkles } from "lucide-react";
+import { whatsappUrl } from "@/lib/constants";
 
 export function Hero() {
   return (
@@ -83,7 +84,7 @@ export function Hero() {
                 Lihat Katalog <ArrowRight className="w-4 h-4" />
               </Link>
               <a
-                href="https://wa.me/6281265014539?text=Halo%20WienCraft%2C%20saya%20tertarik%20dengan%20produk%20rajutnya."
+                href={whatsappUrl()}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-2 px-7 py-3 rounded-full border border-[oklch(0.87_0.022_75)] text-[oklch(0.28_0.01_60)] text-sm font-semibold hover:bg-[oklch(0.90_0.025_75)] transition-colors duration-200"
