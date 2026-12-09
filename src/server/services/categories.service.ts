@@ -124,16 +124,19 @@ export async function updateCategory(
 export async function toggleCategoryActive(
   id: number,
   adminId: number,
+  nextActive?: boolean,
 ): Promise<ActionResult<Category>> {
   const existing = await getCategoryById(id);
   if (!existing) {
     return { ok: false, error: "Kategori tidak ditemukan." };
   }
 
+  const targetActive = typeof nextActive === "boolean" ? nextActive : !existing.isActive;
+
   const [updated] = await db
     .update(categories)
     .set({
-      isActive: !existing.isActive,
+      isActive: targetActive,
       updatedAt: new Date(),
       updatedBy: adminId,
     })
@@ -145,7 +148,7 @@ export async function toggleCategoryActive(
   return {
     ok: true,
     data: updated,
-    message: updated.isActive ? "Kategori diaktifkan." : "Kategori dinonaktifkan.",
+    message: updated.isActive ? "Kategori diaktifkan." : "Kategori disembunyikan.",
   };
 }
 

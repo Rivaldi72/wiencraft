@@ -1,17 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  ChevronDown,
+  ExternalLink,
+  Pencil,
+  Plus,
+  Search,
+  Star,
+  Trash2,
+} from "lucide-react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
+import { ImageUploader } from "@/components/admin/image-uploader";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,6 +29,8 @@ import { formatRupiah, slugify } from "@/lib/format";
 import {
   createProductAction,
   deleteProductAction,
+  toggleProductFeaturedAction,
+  toggleProductStatusAction,
   updateProductAction,
 } from "@/server/actions/product.actions";
 import type { ProductWithCategory } from "@/server/repositories/products.repo";
@@ -28,7 +38,11 @@ import type { ProductWithCategory } from "@/server/repositories/products.repo";
 interface ProductsManagerProps {
   initialProducts: ProductWithCategory[];
   categories: Category[];
+  autoOpenNew?: boolean;
 }
+
+type ProductStatus = "draft" | "published" | "archived";
+type StatusFilter = "all" | ProductStatus;
 
 interface ProductFormState {
   name: string;
@@ -37,38 +51,124 @@ interface ProductFormState {
   material: string;
   price: string;
   categoryId: string;
-  images: string;
-  status: "draft" | "published" | "archived";
+  images: string[];
+  status: ProductStatus;
   featured: boolean;
+  sortOrder: string;
+  seoTitle: string;
+  seoDesc: string;
 }
 
-const emptyForm: ProductFormState = {
-  name: "",
-  slug: "",
-  description: "",
-  material: "",
-  price: "",
-  categoryId: "",
-  images: "",
-  status: "published",
-  featured: false,
+const MATERIAL_CHIPS = [
+  "Cotton Yarn",
+  "Milk Cotton",
+  "Polyester Yarn",
+  "Benang Rajut Premium",
+];
+
+const STATUS_TABS: Array<{ value: StatusFilter; label: string }> = [
+  { value: "all", label: "Semua" },
+  { value: "published", label: "Tayang" },
+  { value: "draft", label: "Draft" },
+  { value: "archived", label: "Arsip" },
+];
+
+const STATUS_LABELS: Record<ProductStatus, { label: string; className: string }> = {
+  published: {
+    label: "Tayang",
+    className: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  },
+  draft: {
+    label: "Draft",
+    className: "bg-amber-50 text-amber-800 border-amber-200",
+  },
+  archived: {
+    label: "Arsip",
+    className: "bg-stone-100 text-stone-600 border-stone-200",
+  },
 };
 
-export function ProductsManager({ initialProducts, categories }: ProductsManagerProps) {
+function createEmptyForm(nextSortOrder: number): ProductFormState {
+  return {
+    name: "",
+    slug: "",
+    description: "",
+    material: "",
+    price: "",
+    categoryId: "",
+    images: [],
+    status: "published",
+    featured: false,
+    sortOrder: String(nextSortOrder),
+    seoTitle: "",
+    seoDesc: "",
+  };
+}
+
+export function ProductsManager({
+  initialProducts,
+  categories,
+  autoOpenNew = false,
+}: ProductsManagerProps) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const nextSortOrder =
+    initialProducts.reduce((max, p) => Math.max(max, p.sortOrder ?? 0), 0) + 10;
+
+  // Filters
+  const [searchQuery, setSearchQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+
+  // Form Dialog
+  const [formOpen, setFormOpen] = useState(autoOpenNew);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [form, setForm] = useState<ProductFormState>(emptyForm);
+  const [slugTouched, setSlugTouched] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const [form, setForm] = useState<ProductFormState>(() =>
+    createEmptyForm(nextSortOrder),
+  );
+
+  // Delete Confirmation Dialog
+  const [deleteTarget, setDeleteTarget] = useState<ProductWithCategory | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const filteredProducts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return initialProducts.filter((p) => {
+      if (statusFilter !== "all" && p.status !== statusFilter) return false;
+      if (categoryFilter === "none" && p.categoryId !== null) return false;
+      if (
+        categoryFilter !== "all" &&
+        categoryFilter !== "none" &&
+        String(p.categoryId) !== categoryFilter
+      ) {
+        return false;
+      }
+      if (q) {
+        const hay = `${p.name} ${p.material || ""} ${p.description || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [initialProducts, searchQuery, categoryFilter, statusFilter]);
 
   function openCreate() {
     setEditingId(null);
-    setForm(emptyForm);
-    setOpen(true);
+    setSlugTouched(false);
+    setShowAdvanced(false);
+    setFieldErrors({});
+    setForm(createEmptyForm(nextSortOrder));
+    setFormOpen(true);
   }
 
   function openEdit(p: ProductWithCategory) {
     setEditingId(p.id);
+    setSlugTouched(true);
+    setShowAdvanced(false);
+    setFieldErrors({});
     setForm({
       name: p.name,
       slug: p.slug,
@@ -76,30 +176,34 @@ export function ProductsManager({ initialProducts, categories }: ProductsManager
       material: p.material || "",
       price: p.price !== null && p.price !== undefined ? String(p.price) : "",
       categoryId: p.categoryId ? String(p.categoryId) : "",
-      images: (p.images || []).join("\n"),
+      images: p.images ? [...p.images] : [],
       status: p.status,
       featured: Boolean(p.featured),
+      sortOrder: String(p.sortOrder ?? 0),
+      seoTitle: p.seoTitle || "",
+      seoDesc: p.seoDesc || "",
     });
-    setOpen(true);
+    setFormOpen(true);
   }
 
-  async function onSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
+    setFieldErrors({});
 
     const payload = {
       name: form.name,
       slug: form.slug.trim() || slugify(form.name),
       description: form.description,
       material: form.material,
-      price: form.price.trim() ? Number(form.price) : null,
+      price: form.price.trim() !== "" ? Number(form.price) : null,
       categoryId: form.categoryId ? Number(form.categoryId) : null,
-      images: form.images
-        .split("\n")
-        .map((line) => line.trim())
-        .filter(Boolean),
+      images: form.images,
       status: form.status,
       featured: form.featured,
+      sortOrder: form.sortOrder.trim() !== "" ? Number(form.sortOrder) : 0,
+      seoTitle: form.seoTitle,
+      seoDesc: form.seoDesc,
     };
 
     const res = editingId
@@ -109,205 +213,615 @@ export function ProductsManager({ initialProducts, categories }: ProductsManager
     setSaving(false);
 
     if (res.ok) {
-      toast.success(res.message || (editingId ? "Produk diperbarui" : "Produk ditambahkan"));
-      setOpen(false);
+      toast.success(
+        res.message ||
+          (editingId ? "Produk berhasil diperbarui." : "Produk berhasil ditambahkan."),
+      );
+      setFormOpen(false);
       setEditingId(null);
-      setForm(emptyForm);
+      router.refresh();
+    } else {
+      if (res.fieldErrors) setFieldErrors(res.fieldErrors);
+      toast.error(res.error);
+    }
+  }
+
+  async function handleToggleStatus(p: ProductWithCategory) {
+    setBusyId(p.id);
+    const nextStatus: ProductStatus = p.status === "published" ? "draft" : "published";
+    const res = await toggleProductStatusAction(p.id, nextStatus);
+    setBusyId(null);
+    if (res.ok) {
+      toast.success(
+        nextStatus === "published"
+          ? `"${p.name}" sekarang tayang di toko.`
+          : `"${p.name}" dipindahkan ke Draft.`,
+      );
       router.refresh();
     } else {
       toast.error(res.error);
     }
   }
 
-  async function handleDelete(id: number, name: string) {
-    if (!confirm(`Yakin ingin menghapus produk "${name}"?`)) return;
-    const res = await deleteProductAction(id);
+  async function handleToggleFeatured(p: ProductWithCategory) {
+    setBusyId(p.id);
+    const res = await toggleProductFeaturedAction(p.id);
+    setBusyId(null);
     if (res.ok) {
-      toast.success(res.message || "Produk dihapus");
+      toast.success(res.message || "Status unggulan diperbarui.");
       router.refresh();
     } else {
       toast.error(res.error);
     }
   }
+
+  async function handleConfirmDelete() {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    const res = await deleteProductAction(deleteTarget.id);
+    setDeleting(false);
+
+    if (res.ok) {
+      toast.success(res.message || "Produk berhasil dihapus.");
+      setDeleteTarget(null);
+      router.refresh();
+    } else {
+      toast.error(res.error);
+    }
+  }
+
+  const parsedPricePreview = form.price.trim() !== "" ? Number(form.price) : null;
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-serif font-bold text-stone-900">Kelola Produk</h1>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger
-            render={
-              <Button
-                onClick={openCreate}
-                className="bg-[oklch(0.60_0.12_40)] hover:bg-[oklch(0.54_0.13_40)] text-[oklch(0.975_0.012_80)]"
-              />
-            }
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="font-serif text-3xl font-bold text-[oklch(0.18_0.015_60)]">
+            Katalog Produk
+          </h1>
+          <p className="text-sm text-[oklch(0.45_0.02_70)] mt-1">
+            Kelola foto, harga, kategori, dan produk unggulan di halaman depan.
+          </p>
+        </div>
+
+        <Button
+          onClick={openCreate}
+          className="min-h-11 px-5 rounded-full bg-[oklch(0.60_0.12_40)] hover:bg-[oklch(0.54_0.13_40)] text-[oklch(0.975_0.012_80)] font-semibold self-start sm:self-auto"
+        >
+          <Plus className="w-4 h-4 mr-1.5" /> + Tambah Produk
+        </Button>
+      </div>
+
+      {/* Top Filter Bar */}
+      <div className="bg-white rounded-2xl border border-[oklch(0.87_0.022_75)] p-4 space-y-4">
+        <div className="flex flex-col md:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-[oklch(0.50_0.02_70)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Cari nama produk, bahan, atau deskripsi..."
+              className="pl-10 h-11 rounded-xl"
+            />
+          </div>
+
+          <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            aria-label="Filter kategori"
+            className="h-11 md:w-56 rounded-xl border border-[oklch(0.87_0.022_75)] bg-white px-3 text-sm"
           >
-            <Plus className="w-4 h-4 mr-1" /> Tambah Produk
-          </DialogTrigger>
-          <DialogContent className="max-w-lg max-h-[90vh] overflow-auto">
-            <DialogHeader>
-              <DialogTitle>{editingId ? "Edit Produk" : "Tambah Produk"}</DialogTitle>
-            </DialogHeader>
-            <form onSubmit={onSubmit} className="space-y-4 mt-2">
-              <div className="space-y-1">
-                <Label>Nama Produk</Label>
-                <Input
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="space-y-1">
-                <Label>Slug (opsional)</Label>
-                <Input
-                  value={form.slug}
-                  placeholder="otomatis dari nama produk"
-                  onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <Label>Kategori</Label>
-                  <select
-                    value={form.categoryId}
-                    onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
-                    className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+            <option value="all">Semua Kategori</option>
+            {categories.map((c) => (
+              <option key={c.id} value={String(c.id)}>
+                {c.name}
+              </option>
+            ))}
+            <option value="none">Tanpa Kategori</option>
+          </select>
+        </div>
+
+        <div className="flex items-center gap-2 flex-wrap">
+          {STATUS_TABS.map((tab) => (
+            <button
+              key={tab.value}
+              type="button"
+              onClick={() => setStatusFilter(tab.value)}
+              className={`min-h-10 px-4 rounded-full text-xs font-semibold transition-colors ${
+                statusFilter === tab.value
+                  ? "bg-[oklch(0.18_0.015_60)] text-[oklch(0.975_0.012_80)]"
+                  : "bg-[oklch(0.95_0.020_80)] text-[oklch(0.40_0.02_65)] hover:bg-[oklch(0.90_0.025_75)]"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+          <span className="text-xs text-[oklch(0.50_0.02_70)] ml-auto">
+            {filteredProducts.length} produk ditampilkan
+          </span>
+        </div>
+      </div>
+
+      {/* Product Cards / List */}
+      {filteredProducts.length > 0 ? (
+        <div className="space-y-3">
+          {filteredProducts.map((p) => {
+            const isBusy = busyId === p.id;
+            const statusInfo = STATUS_LABELS[p.status] ?? STATUS_LABELS.draft;
+
+            return (
+              <div
+                key={p.id}
+                className="bg-white rounded-2xl border border-[oklch(0.87_0.022_75)] p-4 flex flex-col lg:flex-row lg:items-center gap-4"
+              >
+                {/* Thumbnail + Summary */}
+                <div className="flex items-center gap-4 flex-1 min-w-0">
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-[oklch(0.93_0.018_75)] border border-[oklch(0.87_0.022_75)] shrink-0">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={p.images?.[0] || "/placeholder-craft.svg"}
+                      alt={p.name}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h2 className="font-serif text-lg font-bold text-[oklch(0.18_0.015_60)] truncate">
+                        {p.name}
+                      </h2>
+                      {p.status === "published" && (
+                        <a
+                          href={`/products/${p.slug}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          title="Lihat halaman produk di toko"
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[oklch(0.60_0.12_40)] hover:underline"
+                        >
+                          Lihat <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                      <span className="text-sm font-semibold text-[oklch(0.60_0.12_40)]">
+                        {formatRupiah(p.price)}
+                      </span>
+                      {p.categoryName && (
+                        <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[oklch(0.95_0.020_80)] text-[oklch(0.35_0.02_65)]">
+                          {p.categoryName}
+                        </span>
+                      )}
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${statusInfo.className}`}
+                      >
+                        {statusInfo.label}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Touch-friendly actions */}
+                <div className="flex items-center flex-wrap gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-[oklch(0.93_0.018_75)]">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={isBusy}
+                    onClick={() => handleToggleStatus(p)}
+                    className="min-h-11 px-3.5 rounded-xl text-xs font-semibold"
                   >
-                    <option value="">Tanpa Kategori</option>
-                    {categories.map((c) => (
-                      <option key={c.id} value={String(c.id)}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="space-y-1">
-                  <Label>Status</Label>
-                  <select
-                    value={form.status}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        status: e.target.value as "draft" | "published" | "archived",
-                      })
-                    }
-                    className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+                    {p.status === "published" ? "Jadikan Draft" : "Tayangkan"}
+                  </Button>
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={isBusy}
+                    onClick={() => handleToggleFeatured(p)}
+                    className={`min-h-11 px-3.5 rounded-xl text-xs font-semibold ${
+                      p.featured
+                        ? "border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"
+                        : ""
+                    }`}
                   >
-                    <option value="published">Published (Tayang)</option>
-                    <option value="draft">Draft</option>
-                    <option value="archived">Archived</option>
-                  </select>
+                    <Star
+                      className={`w-4 h-4 mr-1.5 ${
+                        p.featured ? "fill-amber-500 text-amber-500" : ""
+                      }`}
+                    />
+                    {p.featured ? "Unggulan" : "Jadikan Unggulan"}
+                  </Button>
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={isBusy}
+                    onClick={() => openEdit(p)}
+                    className="min-h-11 px-3.5 rounded-xl text-xs font-semibold"
+                  >
+                    <Pencil className="w-4 h-4 mr-1.5" /> Edit
+                  </Button>
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={isBusy}
+                    onClick={() => setDeleteTarget(p)}
+                    className="min-h-11 px-3.5 rounded-xl text-xs font-semibold text-red-700 border-red-200 hover:bg-red-50"
+                  >
+                    <Trash2 className="w-4 h-4 mr-1.5" /> Hapus
+                  </Button>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <Label>Harga (Rp, opsional)</Label>
-                  <Input
-                    type="number"
-                    min={0}
-                    value={form.price}
-                    onChange={(e) => setForm({ ...form, price: e.target.value })}
-                  />
+            );
+          })}
+        </div>
+      ) : (
+        <div className="bg-white rounded-3xl border border-dashed border-[oklch(0.87_0.022_75)] p-12 text-center space-y-3">
+          <p className="text-sm text-[oklch(0.45_0.02_70)]">
+            {initialProducts.length === 0
+              ? "Belum ada produk di katalog."
+              : "Tidak ada produk yang cocok dengan filter pencarian."}
+          </p>
+          {initialProducts.length === 0 ? (
+            <Button
+              onClick={openCreate}
+              className="min-h-11 px-5 rounded-full bg-[oklch(0.60_0.12_40)] hover:bg-[oklch(0.54_0.13_40)] text-[oklch(0.975_0.012_80)]"
+            >
+              + Tambah Produk Pertama
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              onClick={() => {
+                setSearchQuery("");
+                setCategoryFilter("all");
+                setStatusFilter("all");
+              }}
+              className="min-h-11 px-5 rounded-full"
+            >
+              Reset Filter
+            </Button>
+          )}
+        </div>
+      )}
+
+      {/* Guided Add / Edit Dialog */}
+      <Dialog open={formOpen} onOpenChange={setFormOpen}>
+        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto p-6">
+          <DialogHeader>
+            <DialogTitle className="font-serif text-xl">
+              {editingId ? "Edit Produk" : "Tambah Produk Baru"}
+            </DialogTitle>
+            <DialogDescription>
+              Lengkapi foto dan informasi produk agar tampil rapi di halaman katalog.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleSubmit} className="space-y-5 mt-2">
+            {/* Photos */}
+            <ImageUploader
+              mode="multiple"
+              label="Foto Produk"
+              value={form.images}
+              onChange={(urls) => setForm((prev) => ({ ...prev, images: urls }))}
+            />
+
+            {/* Product Name */}
+            <div className="space-y-1.5">
+              <Label htmlFor="prod-name">Nama Produk</Label>
+              <Input
+                id="prod-name"
+                value={form.name}
+                onChange={(e) => {
+                  const nextName = e.target.value;
+                  setForm((prev) => ({
+                    ...prev,
+                    name: nextName,
+                    slug: !editingId && !slugTouched ? slugify(nextName) : prev.slug,
+                  }));
+                }}
+                placeholder="Contoh: Tas Rajut Bundar Pastel"
+                className="h-11"
+                required
+              />
+              {fieldErrors.name && (
+                <p className="text-xs text-red-600">{fieldErrors.name[0]}</p>
+              )}
+            </div>
+
+            {/* Category + Price */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-category">Kategori</Label>
+                <select
+                  id="prod-category"
+                  value={form.categoryId}
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, categoryId: e.target.value }))
+                  }
+                  className="w-full h-11 rounded-xl border border-[oklch(0.87_0.022_75)] bg-white px-3 text-sm"
+                >
+                  <option value="">Tanpa Kategori</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={String(c.id)}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+                {fieldErrors.categoryId && (
+                  <p className="text-xs text-red-600">{fieldErrors.categoryId[0]}</p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-price">Harga (Rp, Opsional)</Label>
+                <Input
+                  id="prod-price"
+                  type="number"
+                  min={0}
+                  step={500}
+                  value={form.price}
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, price: e.target.value }))
+                  }
+                  placeholder="Contoh: 185000"
+                  className="h-11"
+                />
+                <p className="text-xs text-[oklch(0.50_0.02_70)]">
+                  {parsedPricePreview !== null && Number.isFinite(parsedPricePreview)
+                    ? `Tampil di toko: ${formatRupiah(parsedPricePreview)}`
+                    : 'Kosongkan agar tampil "Hubungi Kami"'}
+                </p>
+                {fieldErrors.price && (
+                  <p className="text-xs text-red-600">{fieldErrors.price[0]}</p>
+                )}
+              </div>
+            </div>
+
+            {/* Material + Quick Chips */}
+            <div className="space-y-2">
+              <Label htmlFor="prod-material">Bahan / Material</Label>
+              <Input
+                id="prod-material"
+                value={form.material}
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, material: e.target.value }))
+                }
+                placeholder="Contoh: Milk Cotton Yarn"
+                className="h-11"
+              />
+              <div className="flex flex-wrap gap-1.5">
+                {MATERIAL_CHIPS.map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => setForm((prev) => ({ ...prev, material: chip }))}
+                    className="px-3 py-1 rounded-full text-xs font-medium bg-[oklch(0.95_0.020_80)] hover:bg-[oklch(0.90_0.025_75)] text-[oklch(0.35_0.02_65)] border border-[oklch(0.87_0.022_75)]"
+                  >
+                    + {chip}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Description */}
+            <div className="space-y-1.5">
+              <Label htmlFor="prod-desc">Deskripsi Produk</Label>
+              <Textarea
+                id="prod-desc"
+                value={form.description}
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, description: e.target.value }))
+                }
+                placeholder="Ceritakan ukuran, keunikan, atau pilihan warna yang tersedia..."
+                rows={4}
+              />
+            </div>
+
+            {/* Status Publikasi */}
+            <div className="space-y-2">
+              <Label>Status Publikasi</Label>
+              <div className="grid grid-cols-3 gap-2">
+                {(
+                  [
+                    { value: "published", label: "Tayang" },
+                    { value: "draft", label: "Draft" },
+                    { value: "archived", label: "Arsip" },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setForm((prev) => ({ ...prev, status: opt.value }))}
+                    className={`min-h-11 rounded-xl text-sm font-semibold border transition-colors ${
+                      form.status === opt.value
+                        ? "bg-[oklch(0.60_0.12_40)] text-[oklch(0.975_0.012_80)] border-[oklch(0.60_0.12_40)]"
+                        : "bg-white text-[oklch(0.35_0.02_65)] border-[oklch(0.87_0.022_75)] hover:bg-[oklch(0.95_0.020_80)]"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Featured Switch */}
+            <label className="flex items-center justify-between p-3.5 rounded-xl border border-[oklch(0.87_0.022_75)] bg-[oklch(0.975_0.012_80)] cursor-pointer min-h-12">
+              <div>
+                <p className="text-sm font-semibold text-[oklch(0.18_0.015_60)]">
+                  Tampilkan di Halaman Depan (Unggulan)
+                </p>
+                <p className="text-xs text-[oklch(0.50_0.02_70)]">
+                  Produk unggulan muncul di bagian Produk Pilihan pada beranda
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={form.featured}
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, featured: e.target.checked }))
+                }
+                className="w-5 h-5 accent-[oklch(0.60_0.12_40)]"
+              />
+            </label>
+
+            {/* Collapsible Advanced Settings */}
+            <div className="rounded-xl border border-[oklch(0.87_0.022_75)] p-3.5">
+              <button
+                type="button"
+                onClick={() => setShowAdvanced((v) => !v)}
+                className="w-full flex items-center justify-between text-xs font-semibold text-[oklch(0.40_0.02_65)] min-h-8"
+              >
+                <span>Pengaturan Lanjutan (Slug, Urutan &amp; SEO)</span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${showAdvanced ? "rotate-180" : ""}`}
+                />
+              </button>
+
+              {showAdvanced && (
+                <div className="mt-4 space-y-3 pt-3 border-t border-[oklch(0.90_0.020_75)]">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="prod-slug">Slug URL</Label>
+                      <Input
+                        id="prod-slug"
+                        value={form.slug}
+                        onChange={(e) => {
+                          setSlugTouched(true);
+                          setForm((prev) => ({ ...prev, slug: e.target.value }));
+                        }}
+                        className="h-10"
+                      />
+                      {fieldErrors.slug && (
+                        <p className="text-xs text-red-600">{fieldErrors.slug[0]}</p>
+                      )}
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="prod-sort">Urutan Tampil</Label>
+                      <Input
+                        id="prod-sort"
+                        type="number"
+                        min={0}
+                        value={form.sortOrder}
+                        onChange={(e) =>
+                          setForm((prev) => ({ ...prev, sortOrder: e.target.value }))
+                        }
+                        className="h-10"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="prod-seo-title">Judul SEO (Google)</Label>
+                    <Input
+                      id="prod-seo-title"
+                      value={form.seoTitle}
+                      onChange={(e) =>
+                        setForm((prev) => ({ ...prev, seoTitle: e.target.value }))
+                      }
+                      className="h-10"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="prod-seo-desc">Deskripsi SEO (Google)</Label>
+                    <Textarea
+                      id="prod-seo-desc"
+                      value={form.seoDesc}
+                      onChange={(e) =>
+                        setForm((prev) => ({ ...prev, seoDesc: e.target.value }))
+                      }
+                      rows={2}
+                    />
+                  </div>
                 </div>
-                <div className="space-y-1">
-                  <Label>Material</Label>
-                  <Input
-                    value={form.material}
-                    onChange={(e) => setForm({ ...form, material: e.target.value })}
-                  />
-                </div>
-              </div>
-              <div className="space-y-1">
-                <Label>Deskripsi</Label>
-                <Textarea
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  rows={3}
-                />
-              </div>
-              <div className="space-y-1">
-                <Label>URL Foto (satu per baris)</Label>
-                <Textarea
-                  value={form.images}
-                  onChange={(e) => setForm({ ...form, images: e.target.value })}
-                  rows={3}
-                />
-              </div>
-              <label className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={form.featured}
-                  onChange={(e) => setForm({ ...form, featured: e.target.checked })}
-                />
-                Tampilkan sebagai Produk Unggulan
-              </label>
+              )}
+            </div>
+
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setFormOpen(false)}
+                className="min-h-11 rounded-full px-5"
+              >
+                Batal
+              </Button>
               <Button
                 type="submit"
                 disabled={saving}
-                className="w-full bg-[oklch(0.60_0.12_40)] hover:bg-[oklch(0.54_0.13_40)] text-[oklch(0.975_0.012_80)]"
+                className="min-h-11 rounded-full px-6 bg-[oklch(0.60_0.12_40)] hover:bg-[oklch(0.54_0.13_40)] text-[oklch(0.975_0.012_80)] font-semibold"
               >
-                {saving ? "Menyimpan..." : editingId ? "Simpan Perubahan" : "Tambah Produk"}
+                {saving
+                  ? "Menyimpan..."
+                  : editingId
+                    ? "Simpan Perubahan"
+                    : "Tambah Produk"}
               </Button>
-            </form>
-          </DialogContent>
-        </Dialog>
-      </div>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
 
-      <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-stone-50 text-stone-600">
-            <tr>
-              <th className="text-left px-4 py-3 font-medium">Nama</th>
-              <th className="text-left px-4 py-3 font-medium">Kategori</th>
-              <th className="text-left px-4 py-3 font-medium">Harga</th>
-              <th className="text-left px-4 py-3 font-medium">Status</th>
-              <th className="text-right px-4 py-3 font-medium">Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {initialProducts.map((p) => (
-              <tr key={p.id} className="border-t border-stone-100">
-                <td className="px-4 py-3 font-medium text-stone-900">
-                  {p.name}
-                  {p.featured && (
-                    <span className="ml-2 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">
-                      Unggulan
-                    </span>
-                  )}
-                </td>
-                <td className="px-4 py-3 text-stone-600">{p.categoryName || "-"}</td>
-                <td className="px-4 py-3">{formatRupiah(p.price)}</td>
-                <td className="px-4 py-3">
-                  <Badge variant={p.status === "published" ? "default" : "secondary"}>
-                    {p.status}
-                  </Badge>
-                </td>
-                <td className="px-4 py-3 text-right space-x-1">
-                  <Button size="sm" variant="ghost" onClick={() => openEdit(p)}>
-                    <Pencil className="w-4 h-4" />
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="text-red-600"
-                    onClick={() => handleDelete(p.id, p.name)}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
-                </td>
-              </tr>
-            ))}
-            {initialProducts.length === 0 && (
-              <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-stone-500">
-                  Belum ada produk.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+      {/* Delete Confirmation Dialog */}
+      <Dialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-md p-6">
+          {deleteTarget && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="font-serif text-xl">Hapus Produk?</DialogTitle>
+                <DialogDescription>
+                  Produk &ldquo;{deleteTarget.name}&rdquo; akan dihapus permanen dari katalog.
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="flex items-center gap-3 p-3 rounded-2xl bg-[oklch(0.95_0.020_80)] border border-[oklch(0.87_0.022_75)] mt-2">
+                <div className="w-12 h-12 rounded-xl overflow-hidden bg-white shrink-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={deleteTarget.images?.[0] || "/placeholder-craft.svg"}
+                    alt={deleteTarget.name}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-semibold text-sm text-[oklch(0.18_0.015_60)] truncate">
+                    {deleteTarget.name}
+                  </p>
+                  <p className="text-xs text-[oklch(0.50_0.02_70)]">
+                    {formatRupiah(deleteTarget.price)}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 mt-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={deleting}
+                  onClick={() => setDeleteTarget(null)}
+                  className="min-h-11 rounded-full px-5"
+                >
+                  Batal
+                </Button>
+                <Button
+                  type="button"
+                  disabled={deleting}
+                  onClick={handleConfirmDelete}
+                  className="min-h-11 rounded-full px-5 bg-red-600 hover:bg-red-700 text-white"
+                >
+                  {deleting ? "Menghapus..." : "Ya, Hapus Produk"}
+                </Button>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

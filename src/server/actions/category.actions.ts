@@ -60,13 +60,16 @@ export async function updateCategoryAction(input: unknown): Promise<ActionResult
   }
 }
 
-export async function toggleCategoryActiveAction(id: number): Promise<ActionResult<Category>> {
+export async function toggleCategoryActiveAction(
+  id: number,
+  nextActive?: boolean,
+): Promise<ActionResult<Category>> {
   try {
     const session = await requireAdmin();
     if (!Number.isInteger(id) || id <= 0) {
       return { ok: false, error: "ID kategori tidak valid." };
     }
-    return toggleCategoryActive(id, Number(session.sub));
+    return toggleCategoryActive(id, Number(session.sub), nextActive);
   } catch (err) {
     return handleAuthError(err);
   }

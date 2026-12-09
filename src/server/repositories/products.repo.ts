@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { and, asc, desc, eq, ilike, ne, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
-import { categories, products, type Category, type Product } from "@/db/schema";
+import { blogs, categories, products, type Category, type Product } from "@/db/schema";
 
 export type ProductSort = "featured" | "newest" | "price-asc" | "price-desc";
 
@@ -271,4 +271,69 @@ export async function listAllPublishedProductsForSitemap(): Promise<
     })
     .from(products)
     .where(eq(products.status, "published"));
+}
+
+export interface DashboardStats {
+  totalProducts: number;
+  publishedProducts: number;
+  draftProducts: number;
+  featuredProducts: number;
+  totalCategories: number;
+  activeCategories: number;
+  totalBlogs: number;
+  publishedBlogs: number;
+  draftBlogs: number;
+}
+
+export async function getDashboardStats(): Promise<DashboardStats> {
+  const [productAgg, categoryAgg, blogAgg] = await Promise.all([
+    db
+      .select({
+        total: sql<number>`count(*)::int`,
+        published: sql<number>`count(*) filter (where ${products.status} = 'published')::int`,
+        draft: sql<number>`count(*) filter (where ${products.status} = 'draft')::int`,
+        featured: sql<number>`count(*) filter (where ${products.featured} = true)::int`,
+      })
+      .from(products),
+    db
+      .select({
+        total: sql<number>`count(*)::int`,
+        active: sql<number>`count(*) filter (where ${categories.isActive} = true)::int`,
+      })
+      .from(categories),
+    db
+      .select({
+        total: sql<number>`count(*)::int`,
+        published: sql<number>`count(*) filter (where ${blogs.status} = 'published')::int`,
+        draft: sql<number>`count(*) filter (where ${blogs.status} = 'draft')::int`,
+      })
+      .from(blogs),
+  ]);
+
+  return {
+    totalProducts: Number(productAgg[0]?.total ?? 0),
+    publishedProducts: Number(productAgg[0]?.published ?? 0),
+    draftProducts: Number(productAgg[0]?.draft ?? 0),
+    featuredProducts: Number(productAgg[0]?.featured ?? 0),
+    totalCategories: Number(categoryAgg[0]?.total ?? 0),
+    activeCategories: Number(categoryAgg[0]?.active ?? 0),
+    totalBlogs: Number(blogAgg[0]?.total ?? 0),
+    publishedBlogs: Number(blogAgg[0]?.published ?? 0),
+    draftBlogs: Number(blogAgg[0]?.draft ?? 0),
+  };
+}
+
+export async function listRecentAdminProducts(limit = 5): Promise<ProductWithCategory[]> {
+  const rows = await db
+    .select({
+      product: products,
+      categoryName: categories.name,
+      categorySlug: categories.slug,
+    })
+    .from(products)
+    .leftJoin(categories, eq(products.categoryId, categories.id))
+    .orderBy(desc(products.updatedAt), desc(products.id))
+    .limit(limit);
+
+  return rows.map(mapProductRow);
 }
