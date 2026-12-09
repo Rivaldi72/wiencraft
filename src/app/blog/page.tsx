@@ -12,8 +12,10 @@ export const metadata: Metadata = {
   },
 };
 
-export default function BlogPage() {
-  const posts = db.select().from(blogs).where(eq(blogs.status, "published")).all();
+export const dynamic = "force-dynamic";
+
+export default async function BlogPage() {
+  const posts = await db.select().from(blogs).where(eq(blogs.status, "published"));
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="mb-10">

@@ -1,68 +1,68 @@
-import { sqliteTable, integer, text, real } from "drizzle-orm/sqlite-core";
+import { pgTable, serial, integer, text, numeric, boolean, json, timestamp } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
-export const users = sqliteTable("users", {
-  id: integer("id", { mode: "number" }).primaryKey({ autoIncrement: true }),
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
   role: text("role", { enum: ["admin","editor"] }).notNull().default("editor"),
-  createdAt: text("created_at").default(sql`(CURRENT_TIMESTAMP)`),
+  createdAt: timestamp("created_at", { withTimezone: true }).default(sql`CURRENT_TIMESTAMP`),
 });
 
-export const categories = sqliteTable("categories", {
-  id: integer("id", { mode: "number" }).primaryKey({ autoIncrement: true }),
+export const categories = pgTable("categories", {
+  id: serial("id").primaryKey(),
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(),
   description: text("description"),
   image: text("image"),
-  createdAt: text("created_at").default(sql`(CURRENT_TIMESTAMP)`),
+  createdAt: timestamp("created_at", { withTimezone: true }).default(sql`CURRENT_TIMESTAMP`),
 });
 
-export const products = sqliteTable("products", {
-  id: integer("id", { mode: "number" }).primaryKey({ autoIncrement: true }),
+export const products = pgTable("products", {
+  id: serial("id").primaryKey(),
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(),
   description: text("description"),
   material: text("material"),
-  price: real("price"),
+  price: numeric("price"),
   categoryId: integer("category_id").references(() => categories.id),
-  images: text("images", { mode: "json" }).$type<string[]>().default(sql`'[]'`),
+  images: json("images").$type<string[]>().default(sql`'[]'::json`),
   status: text("status", { enum: ["draft","published","archived"] }).notNull().default("draft"),
-  featured: integer("featured", { mode: "boolean" }).default(false),
+  featured: boolean("featured").default(false),
   seoTitle: text("seo_title"),
   seoDesc: text("seo_desc"),
-  createdAt: text("created_at").default(sql`(CURRENT_TIMESTAMP)`),
-  updatedAt: text("updated_at").default(sql`(CURRENT_TIMESTAMP)`),
+  createdAt: timestamp("created_at", { withTimezone: true }).default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).default(sql`CURRENT_TIMESTAMP`),
 });
 
-export const blogs = sqliteTable("blogs", {
-  id: integer("id", { mode: "number" }).primaryKey({ autoIncrement: true }),
+export const blogs = pgTable("blogs", {
+  id: serial("id").primaryKey(),
   title: text("title").notNull(),
   slug: text("slug").notNull().unique(),
   excerpt: text("excerpt"),
   content: text("content").notNull(),
   thumbnail: text("thumbnail"),
   category: text("category"),
-  tags: text("tags", { mode: "json" }).$type<string[]>().default(sql`'[]'`),
+  tags: json("tags").$type<string[]>().default(sql`'[]'::json`),
   status: text("status", { enum: ["draft","published","scheduled"] }).notNull().default("draft"),
   seoTitle: text("seo_title"),
   seoDesc: text("seo_desc"),
-  createdAt: text("created_at").default(sql`(CURRENT_TIMESTAMP)`),
-  updatedAt: text("updated_at").default(sql`(CURRENT_TIMESTAMP)`),
+  createdAt: timestamp("created_at", { withTimezone: true }).default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).default(sql`CURRENT_TIMESTAMP`),
 });
 
-export const testimonials = sqliteTable("testimonials", {
-  id: integer("id", { mode: "number" }).primaryKey({ autoIncrement: true }),
+export const testimonials = pgTable("testimonials", {
+  id: serial("id").primaryKey(),
   name: text("name").notNull(),
   role: text("role"),
   content: text("content").notNull(),
   avatar: text("avatar"),
-  featured: integer("featured", { mode: "boolean" }).default(false),
-  createdAt: text("created_at").default(sql`(CURRENT_TIMESTAMP)`),
+  featured: boolean("featured").default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).default(sql`CURRENT_TIMESTAMP`),
 });
 
-export const homepageSettings = sqliteTable("homepage_settings", {
-  id: integer("id", { mode: "number" }).primaryKey({ autoIncrement: true }),
+export const homepageSettings = pgTable("homepage_settings", {
+  id: serial("id").primaryKey(),
   key: text("key").notNull().unique(),
   value: text("value"),
 });

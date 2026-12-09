@@ -9,17 +9,18 @@ import { Search } from "lucide-react";
 
 export const metadata: Metadata = { 
   title: "Katalog Produk Kerajinan Rajut Premium",
-  description: "Jelajahi koleksi lengkap produk rajut handmade premium dari WienCraft. Tas, dompet, boneka, dan aksesoris unik lainnya."
-  ,
+  description: "Jelajahi koleksi lengkap produk rajut handmade premium dari WienCraft. Tas, dompet, boneka, dan aksesoris unik lainnya.",
   alternates: {
     canonical: "/products",
   },
 };
 
+export const dynamic = "force-dynamic";
+
 export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ category?: string; q?: string }> }) {
   const sp = await searchParams;
-  const allProducts = db.select().from(products).where(eq(products.status, "published")).all();
-  const cats = db.select().from(categories).all();
+  const allProducts = await db.select().from(products).where(eq(products.status, "published"));
+  const cats = await db.select().from(categories);
 
   let filtered = allProducts;
   if (sp.category) {

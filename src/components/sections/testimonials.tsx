@@ -11,7 +11,7 @@ const avatarColors = [
 ];
 
 export async function Testimonials() {
-  const items = db.select().from(testimonials).where(eq(testimonials.featured, true)).limit(3).all();
+  const items = await db.select().from(testimonials).where(eq(testimonials.featured, true)).limit(3);
   return (
     <section className="py-24 bg-[oklch(0.95_0.020_80)]">
       <div className="max-w-7xl mx-auto px-6 lg:px-10">

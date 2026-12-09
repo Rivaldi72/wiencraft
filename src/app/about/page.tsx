@@ -11,8 +11,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function AboutPage() {
-  const about = db.select().from(homepageSettings).where(eq(homepageSettings.key, "about_text")).get();
+export const dynamic = "force-dynamic";
+
+export default async function AboutPage() {
+  const aboutRows = await db.select().from(homepageSettings).where(eq(homepageSettings.key, "about_text")).limit(1);
+  const about = aboutRows[0];
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
       <h1 className="text-4xl font-serif font-bold text-stone-900 mb-8 text-center">Tentang WienCraft</h1>

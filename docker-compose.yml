@@ -1,0 +1,18 @@
+services:
+  wiencraft:
+    build: .
+    container_name: wiencraft
+    restart: unless-stopped
+    ports:
+      - "3003:3000"
+    env_file:
+      - .env.production
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://wiencraft.site}
+    networks:
+      - projects-network
+
+networks:
+  projects-network:
+    external: true

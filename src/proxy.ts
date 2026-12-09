@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
-
-const secret = new TextEncoder().encode(process.env.ADMIN_SECRET || "wiencraft-secret-key-change-me-2026");
+import { getJwtSecret } from "@/lib/auth";
 
 export async function proxy(request: NextRequest) {
   if (request.nextUrl.pathname.startsWith("/admin") && request.nextUrl.pathname !== "/admin/login") {
@@ -11,7 +10,7 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(new URL("/admin/login", request.url));
     }
     try {
-      await jwtVerify(token, secret);
+      await jwtVerify(token, getJwtSecret());
     } catch {
       return NextResponse.redirect(new URL("/admin/login", request.url));
     }

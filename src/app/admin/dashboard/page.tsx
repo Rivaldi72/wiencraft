@@ -6,11 +6,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-export default function DashboardPage() {
-  const productCount = db.select({ count: sql<number>`count(*)` }).from(products).get()?.count || 0;
-  const blogCount = db.select({ count: sql<number>`count(*)` }).from(blogs).get()?.count || 0;
-  const publishedBlogs = db.select().from(blogs).all().filter((b) => b.status === "published").length;
-  const draftBlogs = db.select().from(blogs).all().filter((b) => b.status === "draft").length;
+export const dynamic = "force-dynamic";
+
+export default async function DashboardPage() {
+  const productCountRow = await db.select({ count: sql<number>`count(*)` }).from(products);
+  const productCount = productCountRow[0]?.count || 0;
+  const blogCountRow = await db.select({ count: sql<number>`count(*)` }).from(blogs);
+  const blogCount = blogCountRow[0]?.count || 0;
+  const allBlogs = await db.select().from(blogs);
+  const publishedBlogs = allBlogs.filter((b) => b.status === "published").length;
+  const draftBlogs = allBlogs.filter((b) => b.status === "draft").length;
 
   return (
     <div>
